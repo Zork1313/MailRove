@@ -62,7 +62,7 @@ public partial class SettingsViewModel : ObservableObject
     private void Save()
     {
         try { _settings.Save(); }
-        catch (Exception ex) { _logger.Warn("Salvataggio impostazioni non riuscito", ex); }
+        catch (Exception ex) { _logger.Warn("Failed to save settings", ex); }
     }
 
     [RelayCommand]

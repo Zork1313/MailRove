@@ -54,14 +54,14 @@ public sealed class OutlookService : IOutlookService, IBodyProvider
                 if (GetActiveObject(ref clsid, IntPtr.Zero, out var active) == 0) app = active;
                 if (app is null)
                 {
-                    _logger.Info("Outlook non in esecuzione: avvio tramite COM");
+                    _logger.Info("Outlook is not running: starting it through COM");
                     app = Activator.CreateInstance(type);
                     _startedByUs = true;
                 }
                 _app = app ?? throw new OutlookUnavailableException(Localization.Localizer.T("Outlook.Error.NoInstance"));
                 _ns = ((dynamic)_app).GetNamespace("MAPI");
                 var info = BuildInfo();
-                _logger.Info($"Connesso a Outlook {info.OutlookVersion}, modalità {info.ExchangeConnectionMode}");
+                _logger.Info($"Connected to Outlook {info.OutlookVersion}, mode {info.ExchangeConnectionMode}");
                 return info;
             }
             catch (OutlookUnavailableException)
@@ -71,7 +71,7 @@ public sealed class OutlookService : IOutlookService, IBodyProvider
             }
             catch (Exception ex)
             {
-                _logger.Error("Connessione a Outlook non riuscita", ex);
+                _logger.Error("Failed to connect to Outlook", ex);
                 ResetConnection();
                 throw new OutlookUnavailableException(OutlookErrors.Describe(ex), ex);
             }
@@ -120,7 +120,7 @@ public sealed class OutlookService : IOutlookService, IBodyProvider
             }
             catch (Exception ex) when (OutlookErrors.IsDisconnected(ex))
             {
-                _logger.Error("Connessione con Outlook interrotta", ex);
+                _logger.Error("Connection to Outlook lost", ex);
                 ResetConnection();
                 throw new OutlookUnavailableException(OutlookErrors.Describe(ex), ex);
             }
@@ -157,7 +157,7 @@ public sealed class OutlookService : IOutlookService, IBodyProvider
                 }
                 catch (Exception ex)
                 {
-                    _logger.Warn("Impossibile leggere una casella del profilo", ex);
+                    _logger.Warn("Cannot read a mailbox in the profile", ex);
                 }
             }
             return list.OrderBy(m => m.Kind).ThenBy(m => m.DisplayName, StringComparer.CurrentCultureIgnoreCase).ToList();
@@ -311,7 +311,7 @@ public sealed class OutlookService : IOutlookService, IBodyProvider
             }
             catch (Exception ex)
             {
-                _logger.Warn("Impossibile leggere una sottocartella", ex);
+                _logger.Warn("Cannot read a subfolder", ex);
             }
             finally
             {
@@ -329,14 +329,14 @@ public sealed class OutlookService : IOutlookService, IBodyProvider
         {
             var reader = new OutlookStoreReader(Ns, _senderCache, _logger);
             var engine = new SearchEngine();
-            _logger.Info($"Ricerca avviata su {targets.Count} cartelle");
+            _logger.Info($"Search started on {targets.Count} folders");
             var summary = engine.Run(reader, targets, filter, deduplicateByMessageId, progress, new SearchEngineOptions
             {
                 Logger = _logger,
                 // Lets preview requests be served while the search is running.
                 Heartbeat = () => _sta.ProcessPending()
             }, cancellationToken);
-            _logger.Info($"Ricerca terminata: analizzate={summary.Scanned} corrispondenti={summary.Matched} errori={summary.Errors} annullata={summary.Cancelled}");
+            _logger.Info($"Search finished: scanned={summary.Scanned} matched={summary.Matched} errors={summary.Errors} cancelled={summary.Cancelled}");
             return summary;
         });
 

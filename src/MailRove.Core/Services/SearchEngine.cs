@@ -66,7 +66,7 @@ public sealed class SearchEngine
             try
             {
                 foreach (var row in reader.ReadRows(folder, filter.Range.Start, filter.Range.EndExclusive,
-                             ex => { progress.AddError(); options.Logger?.Warn("Errore di lettura su un elemento", ex); },
+                             ex => { progress.AddError(); options.Logger?.Warn("Read error on an item", ex); },
                              cancellationToken))
                 {
                     if (cancellationToken.IsCancellationRequested) { cancelled = true; break; }
@@ -85,7 +85,7 @@ public sealed class SearchEngine
                     catch (Exception ex)
                     {
                         progress.AddError();
-                        options.Logger?.Warn("Errore durante la valutazione di un elemento", ex);
+                        options.Logger?.Warn("Error while evaluating an item", ex);
                     }
                 }
                 if (cancelled) break;
@@ -101,7 +101,7 @@ public sealed class SearchEngine
                 foldersFailed++;
                 progress.AddError();
                 progress.AddWarning(Localization.Localizer.T("Search.Warning.FolderFailed", folder.Path, ex.Message));
-                options.Logger?.Error("Errore durante l'analisi di una cartella", ex);
+                options.Logger?.Error("Error while scanning a folder", ex);
             }
         }
 
@@ -154,7 +154,7 @@ public sealed class SearchEngine
             }
             catch (Exception ex)
             {
-                options.Logger?.Warn("Impossibile risolvere l'indirizzo SMTP del mittente", ex);
+                options.Logger?.Warn("Cannot resolve the sender's SMTP address", ex);
             }
             address = SmtpAddress.SelectBest(resolved, row.SentRepresentingSmtpAddress);
         }
@@ -174,7 +174,7 @@ public sealed class SearchEngine
             {
                 // The body cannot be read: the item cannot be checked, so it is excluded and counted as an error.
                 progress.AddError();
-                options.Logger?.Warn("Impossibile leggere il corpo di un elemento", ex);
+                options.Logger?.Warn("Cannot read the body of an item", ex);
                 return null;
             }
             if (!filter.MatchesBody(body)) return null;

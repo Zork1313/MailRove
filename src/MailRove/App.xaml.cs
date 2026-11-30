@@ -31,11 +31,11 @@ public partial class App : Application
         DemoMode = e.Args.Any(a => string.Equals(a, "--demo", StringComparison.OrdinalIgnoreCase));
 
         _logger = new FileLogger(AppPaths.Logs);
-        _logger.Info($"Avvio applicazione{(DemoMode ? " (modalità dati sintetici)" : string.Empty)}");
+        _logger.Info($"Application started{(DemoMode ? " (synthetic data mode)" : string.Empty)}");
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         TaskScheduler.UnobservedTaskException += (_, args) =>
         {
-            _logger.Error("Eccezione di un task non osservata", args.Exception);
+            _logger.Error("Unobserved task exception", args.Exception);
             args.SetObserved();
         };
 
@@ -69,7 +69,7 @@ public partial class App : Application
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        _logger.Error("Eccezione non gestita nell'interfaccia", e.Exception);
+        _logger.Error("Unhandled exception in the UI", e.Exception);
         System.Windows.MessageBox.Show(
             Localizer.T("App.UnexpectedError", e.Exception.Message),
             "MailRove", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -78,7 +78,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
-        _logger.Info("Chiusura applicazione");
+        _logger.Info("Application shutting down");
         // Release the COM references (Outlook is not closed).
         _services?.Dispose();
         base.OnExit(e);

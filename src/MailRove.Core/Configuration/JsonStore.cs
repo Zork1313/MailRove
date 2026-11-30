@@ -61,13 +61,13 @@ public sealed class JsonFileStore<T> where T : class, new()
             }
             catch (Exception ex) when (ex is JsonException or NotSupportedException or InvalidOperationException)
             {
-                _logger.Warn($"File di configurazione non valido ({Path.GetFileName(_path)}): ripristino dei valori predefiniti", ex);
+                _logger.Warn($"Invalid configuration file ({Path.GetFileName(_path)}): restoring defaults", ex);
                 try { File.Copy(_path, _path + ".bak", overwrite: true); } catch { /* ignorato */ }
                 return new T();
             }
             catch (IOException ex)
             {
-                _logger.Warn($"Impossibile leggere {Path.GetFileName(_path)}", ex);
+                _logger.Warn($"Cannot read {Path.GetFileName(_path)}", ex);
                 return new T();
             }
         }

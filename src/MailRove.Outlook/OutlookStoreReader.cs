@@ -69,13 +69,13 @@ internal sealed class OutlookStoreReader : IMailStoreReader
         }
         catch (Exception ex) when (filter is not null)
         {
-            _logger.Warn("GetTable con filtro data non riuscito, nuovo tentativo senza prefiltro", ex);
+            _logger.Warn("GetTable with date filter failed, retrying without prefilter", ex);
             try { table = scope.Track(f.GetTable()); }
-            catch (Exception ex2) { _logger.Warn("GetTable non disponibile, uso di Items", ex2); table = null; }
+            catch (Exception ex2) { _logger.Warn("GetTable not available, falling back to Items", ex2); table = null; }
         }
         catch (Exception ex)
         {
-            _logger.Warn("GetTable non disponibile, uso di Items", ex);
+            _logger.Warn("GetTable not available, falling back to Items", ex);
             table = null;
         }
 
@@ -105,7 +105,7 @@ internal sealed class OutlookStoreReader : IMailStoreReader
             }
         }
         if (!index.ContainsKey(Col.EntryId))
-            throw new InvalidOperationException("La tabella di Outlook non espone EntryID.");
+            throw new InvalidOperationException("The Outlook table does not expose EntryID.");
 
         while (true)
         {
@@ -190,7 +190,7 @@ internal sealed class OutlookStoreReader : IMailStoreReader
         if (filter is not null)
         {
             try { items = scope.Track(items.Restrict(filter)); }
-            catch (Exception ex) { _logger.Warn("Items.Restrict non riuscito, scansione completa", ex); }
+            catch (Exception ex) { _logger.Warn("Items.Restrict failed, scanning all items", ex); }
         }
 
         object? current = null;
@@ -293,7 +293,7 @@ internal sealed class OutlookStoreReader : IMailStoreReader
             }
             catch (Exception ex)
             {
-                _logger.Warn("Risoluzione AddressEntry del mittente non riuscita", ex);
+                _logger.Warn("Failed to resolve the sender AddressEntry", ex);
             }
 
             if (string.IsNullOrEmpty(smtp))

@@ -74,7 +74,7 @@ public partial class PresetsViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _logger.Error("Salvataggio preset non riuscito", ex);
+            _logger.Error("Failed to save presets", ex);
             Message = Localizer.T("Presets.Error.SaveFailed", ex.Message);
         }
     }

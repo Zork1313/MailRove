@@ -28,7 +28,7 @@ public static class DateRangeResolver
             DateRangeKind.Last365Days => new DateRange(now.AddDays(-365), null),
             DateRangeKind.CurrentYear => new DateRange(new DateTime(now.Year, 1, 1, 0, 0, 0, now.Kind), null),
             DateRangeKind.Custom => ResolveCustom(filter),
-            _ => throw new ArgumentOutOfRangeException(nameof(filter), filter.Kind, "Intervallo non supportato")
+            _ => throw new ArgumentOutOfRangeException(nameof(filter), filter.Kind, "Unsupported date range")
         };
     }
 

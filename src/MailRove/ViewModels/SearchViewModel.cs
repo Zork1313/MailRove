@@ -211,7 +211,7 @@ public partial class SearchViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _logger.Error("Connessione non riuscita", ex);
+            _logger.Error("Connection failed", ex);
             ConnectionState = ConnectionState.Error;
             ConnectionDetail = OutlookErrors.Describe(ex);
             SetStatus(ConnectionDetail, true);
@@ -230,7 +230,7 @@ public partial class SearchViewModel : ObservableObject
             }
             catch (Exception ex)
             {
-                _logger.Warn("Casella condivisa salvata non accessibile", ex);
+                _logger.Warn("Saved shared mailbox is not accessible", ex);
                 SetStatus(Localizer.T("Status.SharedUnavailable", address, OutlookErrors.Describe(ex)), true);
             }
         }
@@ -287,7 +287,7 @@ public partial class SearchViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _logger.Error("Caricamento cartelle non riuscito", ex);
+            _logger.Error("Failed to load folders", ex);
             Folders.Reset();
             Folders.LoadError = OutlookErrors.Describe(ex);
             SetStatus(Localizer.T("Status.FoldersLoadFailed", Folders.LoadError), true);
@@ -428,7 +428,7 @@ public partial class SearchViewModel : ObservableObject
         catch (Exception ex)
         {
             PumpProgress();
-            _logger.Error("Ricerca interrotta", ex);
+            _logger.Error("Search aborted", ex);
             var message = OutlookErrors.Describe(ex);
             SetStatus(Localizer.T("Status.SearchInterrupted", message), true);
             if (!_outlook.IsConnected)
@@ -596,7 +596,7 @@ public partial class SearchViewModel : ObservableObject
         catch (Exception ex)
         {
             if (ct.IsCancellationRequested) return;
-            _logger.Warn("Anteprima non disponibile", ex);
+            _logger.Warn("Preview not available", ex);
             PreviewBody = string.Empty;
             PreviewError = Localizer.T("Preview.Error", OutlookErrors.Describe(ex));
         }
@@ -744,7 +744,7 @@ public partial class SearchViewModel : ObservableObject
             if (result.BodyErrors > 0) text.Append(" · ").Append(Localizer.T("Status.ExportBodyErrors", result.BodyErrors));
             if (result.CellsSplit > 0) text.Append(" · ").Append(Localizer.T("Status.ExportLongCells", result.CellsSplit, Localizer.T("Export.Excel.OverflowSheet")));
             SetStatus(text.ToString(), result.BodyErrors > 0);
-            _logger.Info($"Esportazione completata: {result.Exported} elementi, formato {options.Format}");
+            _logger.Info($"Export completed: {result.Exported} items, format {options.Format}");
         }
         catch (OperationCanceledException)
         {
@@ -752,7 +752,7 @@ public partial class SearchViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _logger.Error("Esportazione non riuscita", ex);
+            _logger.Error("Export failed", ex);
             SetStatus(Localizer.T("Export.Failed.Title"), true);
             await _dialogs.ShowErrorAsync(Localizer.T("Export.Failed.Title"), ex is IOException or UnauthorizedAccessException
                 ? Localizer.T("Export.Failed.FileLocked", ex.Message)
@@ -784,7 +784,7 @@ public partial class SearchViewModel : ObservableObject
     private void TrySaveSettings()
     {
         try { _settings.Save(); }
-        catch (Exception ex) { _logger.Warn("Salvataggio impostazioni non riuscito", ex); }
+        catch (Exception ex) { _logger.Warn("Failed to save settings", ex); }
     }
 
     public void PersistState()
