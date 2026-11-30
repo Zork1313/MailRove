@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>MailRove</RootNamespace>
+    <AssemblyName>MailRove.Core</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ClosedXML" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="MailRove.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Traduzioni: un file JSON per lingua (en, it, fr, de, es). -->
+    <EmbeddedResource Include="Localization\Strings\*.json" LogicalName="MailRove.Strings.%(Filename).json" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,99 @@
+<UserControl x:Class="MailRove.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:MailRove.App.Infrastructure"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:vm="clr-namespace:MailRove.App.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:SettingsViewModel}">
+    <UserControl.Resources>
+        <Style x:Key="SettingTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        </Style>
+        <Style x:Key="SettingDescription" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,2,0,0" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24,18,24,24" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock Text="{l:Tr Nav.Settings}" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="{l:Tr Settings.Subtitle}" Style="{StaticResource PageSubtitle}" Margin="0,2,0,20" />
+
+            <TextBlock Text="{l:Tr Settings.Appearance}" Style="{StaticResource SectionTitle}" Margin="0,0,0,8" />
+            <ui:CardControl Icon="{ui:SymbolIcon DarkTheme24}" Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{l:Tr Settings.Theme}" Style="{StaticResource SettingTitle}" />
+                        <TextBlock Text="{l:Tr Settings.ThemeDescription}" Style="{StaticResource SettingDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Content="{l:Tr Settings.Theme.Dark}" GroupName="theme" Margin="0,0,12,0" MinWidth="0"
+                                 IsChecked="{Binding SelectedTheme, Converter={StaticResource EnumEquals}, ConverterParameter=Dark}" />
+                    <RadioButton Content="{l:Tr Settings.Theme.Light}" GroupName="theme" Margin="0,0,12,0" MinWidth="0"
+                                 IsChecked="{Binding SelectedTheme, Converter={StaticResource EnumEquals}, ConverterParameter=Light}" />
+                    <RadioButton Content="{l:Tr Settings.Theme.System}" GroupName="theme" MinWidth="0"
+                                 IsChecked="{Binding SelectedTheme, Converter={StaticResource EnumEquals}, ConverterParameter=System}" />
+                </StackPanel>
+            </ui:CardControl>
+
+            <ui:CardControl Icon="{ui:SymbolIcon LocalLanguage24}" Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{l:Tr Settings.Language}" Style="{StaticResource SettingTitle}" />
+                        <TextBlock Text="{l:Tr Settings.LanguageDescription}" Style="{StaticResource SettingDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ComboBox Width="220" ItemsSource="{Binding Languages}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding SelectedLanguage}" />
+            </ui:CardControl>
+
+            <TextBlock Text="{l:Tr Settings.Export}" Style="{StaticResource SectionTitle}" Margin="0,20,0,8" />
+            <ui:CardControl Icon="{ui:SymbolIcon DocumentTable24}" Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{l:Tr Settings.CsvSeparator}" Style="{StaticResource SettingTitle}" />
+                        <TextBlock Text="{l:Tr Settings.CsvSeparatorDescription}" Style="{StaticResource SettingDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ComboBox Width="220" ItemsSource="{Binding Separators}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding CsvSeparator}" />
+            </ui:CardControl>
+            <ui:CardControl Icon="{ui:SymbolIcon DocumentText24}" Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{l:Tr Settings.CsvBom}" Style="{StaticResource SettingTitle}" />
+                        <TextBlock Text="{l:Tr Settings.CsvBomDescription}" Style="{StaticResource SettingDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding CsvIncludeBom}" />
+            </ui:CardControl>
+            <ui:CardControl Icon="{ui:SymbolIcon ShieldCheckmark24}" Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{l:Tr Settings.FormulaProtection}" Style="{StaticResource SettingTitle}" />
+                        <TextBlock Text="{l:Tr Settings.FormulaProtectionDescription}"
+                                   Style="{StaticResource SettingDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding ProtectFormulas}" />
+            </ui:CardControl>
+
+            <TextBlock Text="{l:Tr Settings.LocalData}" Style="{StaticResource SectionTitle}" Margin="0,20,0,8" />
+            <ui:CardControl Icon="{ui:SymbolIcon Database24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{l:Tr Settings.DataFolder}" Style="{StaticResource SettingTitle}" />
+                        <TextBlock Text="{Binding DataFolder}" Style="{StaticResource SettingDescription}" />
+                        <TextBlock Text="{l:Tr Settings.DataFolderDescription}" Style="{StaticResource SettingDescription}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:Button Content="{l:Tr Settings.OpenFolder}" Icon="{ui:SymbolIcon FolderOpen20}" Command="{Binding OpenDataFolderCommand}" />
+            </ui:CardControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

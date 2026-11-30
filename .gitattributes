@@ -1,0 +1,18 @@
+# Normalize line endings in the repository; keep Windows line endings for Windows-specific files.
+* text=auto
+
+*.cs      text diff=csharp
+*.xaml    text
+*.csproj  text
+*.props   text
+*.json    text
+*.md      text
+*.yml     text
+*.sln     text eol=crlf
+*.ps1     text eol=crlf
+*.manifest text
+
+*.png     binary
+*.ico     binary
+*.dll     binary
+*.exe     binary

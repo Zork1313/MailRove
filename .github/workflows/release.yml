@@ -1,0 +1,102 @@
+name: Release
+
+# Pushing a SemVer tag (for example v0.3.0 or v1.0.0-beta.1) builds, tests and publishes
+# a portable self-contained Windows x64 package to GitHub Releases.
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to release (for example v0.3.0)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build portable release
+    runs-on: windows-latest
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Validate version
+        id: version
+        shell: pwsh
+        run: |
+          $tag = $env:TAG
+          if ($tag -notmatch '^v(?<v>(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?)$') {
+            throw "Tag '$tag' is not a valid SemVer tag (expected vMAJOR.MINOR.PATCH[-prerelease])."
+          }
+          $version = $Matches.v
+          [xml]$props = Get-Content Directory.Build.props
+          $declared = $props.Project.PropertyGroup.Version
+          $core = $version.Split('-')[0]
+          if ($declared -ne $core) {
+            throw "Tag version $core does not match <Version>$declared</Version> in Directory.Build.props."
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "prerelease=$($version.Contains('-').ToString().ToLower())" >> $env:GITHUB_OUTPUT
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Test
+        run: dotnet test tests/MailRove.Tests --configuration Release
+
+      - name: Check dependency licenses
+        shell: pwsh
+        run: ./scripts/check-licenses.ps1
+
+      - name: Publish (self-contained, single file)
+        run: >
+          dotnet publish src/MailRove/MailRove.csproj -c Release -r win-x64 -o out/MailRove
+          --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
+          -p:DebugType=None -p:DebugSymbols=false
+          -p:Version=${{ steps.version.outputs.version }}
+
+      - name: Package
+        id: package
+        shell: pwsh
+        run: |
+          Copy-Item README.md, LICENSE, THIRD-PARTY-NOTICES.md, CHANGELOG.md out/MailRove/
+          $zip = "MailRove-${{ steps.version.outputs.version }}-win-x64-portable.zip"
+          Compress-Archive -Path out/MailRove/* -DestinationPath $zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  $zip" | Set-Content "$zip.sha256" -Encoding ascii
+          "zip=$zip" >> $env:GITHUB_OUTPUT
+
+      - name: Extract release notes
+        shell: pwsh
+        run: |
+          $version = '${{ steps.version.outputs.version }}'
+          $lines = Get-Content CHANGELOG.md
+          $start = ($lines | Select-String -Pattern "^## \[$([regex]::Escape($version))\]").LineNumber
+          if ($start) {
+            $rest = $lines[$start..($lines.Count - 1)]
+            $end = ($rest | Select-String -Pattern '^## \[').LineNumber | Select-Object -First 1
+            $notes = if ($end) { $rest[0..($end - 2)] } else { $rest }
+          } else { $notes = @("Release $version") }
+          $notes -join "`n" | Set-Content release-notes.md -Encoding utf8
+
+      - name: Create GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ghArgs = @('release', 'create', $env:TAG, '${{ steps.package.outputs.zip }}', '${{ steps.package.outputs.zip }}.sha256',
+                      '--title', "MailRove ${{ steps.version.outputs.version }}", '--notes-file', 'release-notes.md')
+          if ('${{ steps.version.outputs.prerelease }}' -eq 'true') { $ghArgs += '--prerelease' }
+          gh @ghArgs

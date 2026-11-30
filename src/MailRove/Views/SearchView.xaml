@@ -1,0 +1,666 @@
+<UserControl x:Class="MailRove.App.Views.SearchView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:MailRove.App.Infrastructure"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:vm="clr-namespace:MailRove.App.ViewModels"
+             xmlns:controls="clr-namespace:MailRove.App.Controls"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance vm:SearchViewModel}"
+             d:DesignWidth="1200" d:DesignHeight="800">
+    <UserControl.Resources>
+        <!-- Editor di un gruppo di condizioni (oggetto / corpo) -->
+        <DataTemplate x:Key="ConditionGroupTemplate" DataType="{x:Type vm:ConditionGroupViewModel}">
+            <StackPanel>
+                <Grid Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource SectionLabel}" Margin="0" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" Width="196" ItemsSource="{Binding Operators}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                              SelectedValue="{Binding Operator}" ToolTip="{l:Tr Filter.OperatorTooltip}" FontSize="12" />
+                    <Button Grid.Column="2" Style="{StaticResource IconButton}" Margin="4,0,0,0" Command="{Binding AddCommand}" ToolTip="{l:Tr Filter.AddCondition}">
+                        <ui:SymbolIcon Symbol="Add16" />
+                    </Button>
+                </Grid>
+                <ItemsControl ItemsSource="{Binding Conditions}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:ConditionViewModel}">
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="176" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox Grid.Column="0" ItemsSource="{Binding Modes}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Mode}" />
+                                <ui:TextBox Grid.Column="1" Margin="6,0,0,0" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" ClearButtonEnabled="True"
+                                            PlaceholderText="{Binding DataContext.Placeholder, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                                <Button Grid.Column="2" Style="{StaticResource IconButton}" Margin="4,0,0,0" ToolTip="{l:Tr Filter.RemoveCondition}"
+                                        Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                                    <ui:SymbolIcon Symbol="Delete16" />
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- Intestazione di una sezione dei filtri -->
+        <Style x:Key="FilterSectionIcon" TargetType="ui:SymbolIcon">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="24,18,24,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />  <!-- intestazione pagina -->
+            <RowDefinition Height="Auto" />  <!-- origine (casella e cartelle) -->
+            <RowDefinition Height="Auto" />  <!-- avvisi -->
+            <RowDefinition Height="Auto" />  <!-- filtri -->
+            <RowDefinition Height="Auto" />  <!-- barra comandi -->
+            <RowDefinition Height="*" />     <!-- risultati + anteprima -->
+            <RowDefinition Height="Auto" />  <!-- stato -->
+        </Grid.RowDefinitions>
+
+        <!-- ============ Intestazione pagina + stato connessione ============ -->
+        <Grid Grid.Row="0" Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="{l:Tr Search.Title}" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="{l:Tr Search.Subtitle}" Style="{StaticResource PageSubtitle}" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border CornerRadius="16" Padding="12,6" ToolTip="{Binding ConnectionDetail}" VerticalAlignment="Center">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="{DynamicResource SystemFillColorSolidNeutralBackgroundBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ConnectionState}" Value="Connected">
+                                    <Setter Property="Background" Value="{DynamicResource SystemFillColorSuccessBackgroundBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding ConnectionState}" Value="Error">
+                                    <Setter Property="Background" Value="{DynamicResource SystemFillColorCriticalBackgroundBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding ConnectionState}" Value="Connecting">
+                                    <Setter Property="Background" Value="{DynamicResource SystemFillColorCautionBackgroundBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon FontSize="16" Margin="0,0,8,0" VerticalAlignment="Center">
+                            <ui:SymbolIcon.Style>
+                                <Style TargetType="ui:SymbolIcon">
+                                    <Setter Property="Symbol" Value="PlugDisconnected24" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ConnectionState}" Value="Connected">
+                                            <Setter Property="Symbol" Value="PlugConnected24" />
+                                            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding ConnectionState}" Value="Error">
+                                            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding ConnectionState}" Value="Connecting">
+                                            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ui:SymbolIcon.Style>
+                        </ui:SymbolIcon>
+                        <TextBlock Text="{Binding ConnectionText}" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    </StackPanel>
+                </Border>
+                <ui:Button Content="{l:Tr Connection.Connect}" Icon="{ui:SymbolIcon PlugConnected24}" Appearance="Primary" Command="{Binding ConnectCommand}" Margin="10,0,0,0"
+                           Visibility="{Binding IsConnected, Converter={StaticResource InverseBoolToVisibility}}" />
+            </StackPanel>
+        </Grid>
+
+        <!-- ============ Origine: casella e cartelle ============ -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="16,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" MaxWidth="420" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" MaxWidth="400" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <ui:SymbolIcon Symbol="PersonMail20" Style="{StaticResource FilterSectionIcon}" />
+                    <TextBlock Text="{l:Tr Source.Mailbox}" Style="{StaticResource SectionTitle}" />
+                </StackPanel>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Mailboxes}" SelectedItem="{Binding SelectedMailbox}"
+                          IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" ToolTip="{l:Tr Source.MailboxTooltip}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding KindLabel}" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="4,0,0,0" VerticalAlignment="Center">
+                    <Button Style="{StaticResource IconButton}" Command="{Binding AddSharedMailboxCommand}" ToolTip="{l:Tr Shared.AddTooltip}">
+                        <ui:SymbolIcon Symbol="Add20" FontSize="16" />
+                    </Button>
+                    <Button Style="{StaticResource IconButton}" Command="{Binding RemoveSharedMailboxCommand}" ToolTip="{l:Tr Shared.RemoveTooltip}">
+                        <ui:SymbolIcon Symbol="Delete20" FontSize="16" />
+                    </Button>
+                </StackPanel>
+
+                <Rectangle Grid.Column="3" Style="{StaticResource VerticalDivider}" Margin="14,4" />
+
+                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <ui:SymbolIcon Symbol="Folder20" Style="{StaticResource FilterSectionIcon}" />
+                    <TextBlock Text="{l:Tr Source.Folders}" Style="{StaticResource SectionTitle}" />
+                </StackPanel>
+                <Grid Grid.Column="5">
+                    <ToggleButton x:Name="FolderToggle" Style="{StaticResource DropDownToggle}"
+                                  IsChecked="{Binding Folders.IsOpen}" IsEnabled="{Binding Folders.HasTree}" ToolTip="{l:Tr Source.FoldersTooltip}">
+                        <TextBlock Text="{Binding Folders.Summary}" TextTrimming="CharacterEllipsis" />
+                    </ToggleButton>
+                    <Popup IsOpen="{Binding Folders.IsOpen}" PlacementTarget="{Binding ElementName=FolderToggle}" Placement="Bottom"
+                           StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade" HorizontalOffset="-12">
+                        <Border Style="{StaticResource Flyout}" Width="480">
+                            <StackPanel>
+                                <TextBlock Text="{l:Tr Source.FoldersTooltip}" Style="{StaticResource SectionTitle}" Margin="0,0,0,10" />
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <RadioButton Content="{l:Tr Folders.AllMail}" IsChecked="{Binding Folders.AllFolders}" GroupName="folderMode" Margin="0,0,18,0" />
+                                    <RadioButton Content="{l:Tr Folders.OnlySelected}" IsChecked="{Binding Folders.AllFolders, Converter={StaticResource InverseBool}}" GroupName="folderMode" />
+                                </StackPanel>
+                                <WrapPanel Margin="0,0,0,10">
+                                    <Button Style="{StaticResource ChipButton}" Command="{Binding Folders.SelectInboxCommand}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <ui:SymbolIcon Symbol="MailInbox20" FontSize="14" Margin="0,0,6,0" />
+                                            <TextBlock Text="{l:Tr Folders.Inbox}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource ChipButton}" Command="{Binding Folders.SelectArchiveCommand}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <ui:SymbolIcon Symbol="Archive24" FontSize="14" Margin="0,0,6,0" />
+                                            <TextBlock Text="{l:Tr Folders.Archive}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource ChipButton}" Command="{Binding Folders.SelectAllCommand}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <ui:SymbolIcon Symbol="MailMultiple20" FontSize="14" Margin="0,0,6,0" />
+                                            <TextBlock Text="{l:Tr Folders.All}" />
+                                        </StackPanel>
+                                    </Button>
+                                </WrapPanel>
+                                <Border BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="6" Height="270"
+                                        Background="{DynamicResource ControlFillColorDefaultBrush}">
+                                    <TreeView ItemsSource="{Binding Folders.Roots}" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                                              Background="Transparent" BorderThickness="0" Margin="2">
+                                        <TreeView.ItemContainerStyle>
+                                            <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
+                                                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                                            </Style>
+                                        </TreeView.ItemContainerStyle>
+                                        <TreeView.ItemTemplate>
+                                            <HierarchicalDataTemplate DataType="{x:Type vm:FolderNodeViewModel}" ItemsSource="{Binding Children}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <CheckBox IsChecked="{Binding IsChecked}" MinWidth="0" Padding="6,0,0,0" VerticalAlignment="Center">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <ui:SymbolIcon Symbol="Folder16" FontSize="14" Margin="0,0,6,0" VerticalAlignment="Center"
+                                                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </CheckBox>
+                                                    <Border Style="{StaticResource Pill}" Margin="8,0,0,0" Visibility="{Binding KindLabel, Converter={StaticResource NullToCollapsed}}">
+                                                        <TextBlock Text="{Binding KindLabel}" FontSize="10.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                                    </Border>
+                                                </StackPanel>
+                                            </HierarchicalDataTemplate>
+                                        </TreeView.ItemTemplate>
+                                    </TreeView>
+                                </Border>
+                                <CheckBox Content="{l:Tr Folders.IncludeSubfolders}" IsChecked="{Binding Folders.IncludeSubfolders}" Margin="0,10,0,0" />
+                                <Rectangle Style="{StaticResource HorizontalDivider}" Margin="0,12" />
+                                <TextBlock Text="{l:Tr Folders.ExcludeRecursive}" Style="{StaticResource SectionLabel}" />
+                                <ItemsControl ItemsSource="{Binding Folders.Exclusions}" Focusable="False">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Columns="2" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsExcluded}" FontSize="12.5" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Style="{StaticResource TertiaryText}" TextWrapping="Wrap" Margin="0,10,0,0" FontSize="11.5"
+                                           Text="{l:Tr Folders.ExplicitNote}" />
+                            </StackPanel>
+                        </Border>
+                    </Popup>
+                </Grid>
+                <Button Grid.Column="6" Style="{StaticResource IconButton}" Command="{Binding RefreshFoldersCommand}" ToolTip="{l:Tr Source.RefreshFolders}" Margin="4,0,0,0">
+                    <ui:SymbolIcon Symbol="ArrowSync16" FontSize="16" />
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- ============ Avvisi ============ -->
+        <StackPanel Grid.Row="2">
+            <!-- Avviso compatto sulle limitazioni della casella (modalità cache, archivio online, …) -->
+            <Border Margin="0,8,0,0" CornerRadius="6" Padding="12,7" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1"
+                    Visibility="{Binding MailboxNotice, Converter={StaticResource NullToCollapsed}}" ToolTip="{Binding MailboxNotice}">
+                <DockPanel>
+                    <ui:SymbolIcon Symbol="Warning16" Filled="True" FontSize="15" Margin="0,0,10,0" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                    <TextBlock Text="{Binding MailboxNotice}" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                </DockPanel>
+            </Border>
+            <Border Margin="0,8,0,0" CornerRadius="6" Padding="12,7" Background="{DynamicResource SystemFillColorCriticalBackgroundBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1"
+                    Visibility="{Binding ConnectionState, Converter={StaticResource EnumToVisibility}, ConverterParameter=Error}">
+                <DockPanel>
+                    <ui:SymbolIcon Symbol="ErrorCircle16" Filled="True" FontSize="15" Margin="0,0,10,0" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+                    <TextBlock Text="{Binding ConnectionDetail}" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                </DockPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- ============ Filtri ============ -->
+        <ui:CardExpander x:Name="FiltersExpander" Grid.Row="3" Margin="0,10,0,0" IsExpanded="True" ContentPadding="16,6,16,16">
+            <ui:CardExpander.Icon>
+                <ui:SymbolIcon Symbol="Filter24" />
+            </ui:CardExpander.Icon>
+            <ui:CardExpander.Header>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{l:Tr Filter.Title}" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Filters.Summary}" Style="{StaticResource SecondaryText}" Margin="16,0,12,0"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="12.5" />
+                </Grid>
+            </ui:CardExpander.Header>
+
+            <Grid DataContext="{Binding Filters}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1*" MinWidth="250" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="1.55*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="0.85*" MinWidth="230" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Mittenti -->
+                <StackPanel Grid.Column="0">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <ui:SymbolIcon Symbol="People16" Style="{StaticResource FilterSectionIcon}" />
+                        <TextBlock Text="{l:Tr Filter.Senders}" Style="{StaticResource SectionTitle}" />
+                    </StackPanel>
+                    <TextBlock Text="{l:Tr Filter.Senders.Include}" Style="{StaticResource SectionLabel}" />
+                    <controls:SenderTagInput Tags="{Binding IncludeSenders}" Placeholder="{l:Tr Filter.Senders.Placeholder}" />
+                    <CheckBox Content="{l:Tr Filter.Senders.Subdomains}" IsChecked="{Binding IncludeSubdomains}" Margin="0,8,0,0"
+                              ToolTip="{l:Tr Filter.Senders.SubdomainsTooltip}" />
+                    <TextBlock Text="{l:Tr Filter.Senders.Exclude}" Style="{StaticResource SectionLabel}" Margin="0,14,0,6" />
+                    <controls:SenderTagInput Tags="{Binding ExcludeSenders}" Placeholder="{l:Tr Filter.Senders.ExcludePlaceholder}" />
+                </StackPanel>
+
+                <Rectangle Grid.Column="1" Style="{StaticResource VerticalDivider}" Margin="20,0" />
+
+                <!-- Oggetto e corpo -->
+                <StackPanel Grid.Column="2">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <ui:SymbolIcon Symbol="TextField16" Style="{StaticResource FilterSectionIcon}" />
+                        <TextBlock Text="{l:Tr Filter.Content}" Style="{StaticResource SectionTitle}" />
+                    </StackPanel>
+                    <ContentControl Content="{Binding Subject}" ContentTemplate="{StaticResource ConditionGroupTemplate}" Focusable="False" />
+                    <ContentControl Content="{Binding Body}" ContentTemplate="{StaticResource ConditionGroupTemplate}" Margin="0,8,0,0" Focusable="False" />
+                </StackPanel>
+
+                <Rectangle Grid.Column="3" Style="{StaticResource VerticalDivider}" Margin="20,0" />
+
+                <!-- Periodo e opzioni -->
+                <StackPanel Grid.Column="4">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <ui:SymbolIcon Symbol="CalendarLtr16" Style="{StaticResource FilterSectionIcon}" />
+                        <TextBlock Text="{l:Tr Filter.Period}" Style="{StaticResource SectionTitle}" />
+                    </StackPanel>
+                    <TextBlock Text="{l:Tr Filter.ReceivedDate}" Style="{StaticResource SectionLabel}" />
+                    <ComboBox ItemsSource="{Binding DateRanges}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding DateKind}" />
+                    <Grid Margin="0,8,0,0" Visibility="{Binding IsCustomDate, Converter={StaticResource BoolToVisibility}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="28" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition />
+                            <RowDefinition />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="{l:Tr Filter.From}" Style="{StaticResource FieldLabel}" />
+                        <DatePicker Grid.Column="1" SelectedDate="{Binding CustomFrom}" />
+                        <TextBlock Grid.Row="1" Text="{l:Tr Filter.To}" Style="{StaticResource FieldLabel}" Margin="0,6,0,0" />
+                        <DatePicker Grid.Row="1" Grid.Column="1" SelectedDate="{Binding CustomTo}" Margin="0,6,0,0" />
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,18,0,8">
+                        <ui:SymbolIcon Symbol="Options20" Style="{StaticResource FilterSectionIcon}" />
+                        <TextBlock Text="{l:Tr Filter.Options}" Style="{StaticResource SectionTitle}" />
+                    </StackPanel>
+                    <CheckBox Content="{l:Tr Filter.Dedupe}" IsChecked="{Binding DeduplicateByMessageId}"
+                              ToolTip="{l:Tr Filter.DedupeTooltip}" />
+                    <ui:Button Content="{l:Tr Filter.Clear}" Icon="{ui:SymbolIcon Eraser20}" Command="{Binding ClearCommand}" Margin="0,12,0,0" Appearance="Secondary" />
+                </StackPanel>
+            </Grid>
+        </ui:CardExpander>
+
+        <!-- ============ Barra comandi ============ -->
+        <Grid Grid.Row="4" Margin="0,14,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal">
+                <ui:Button Content="{l:Tr Search.Run}" Icon="{ui:SymbolIcon Search20}" Appearance="Primary" Command="{Binding SearchCommand}" MinWidth="132" Height="34" />
+                <ui:Button Content="{l:Tr Common.Cancel}" Icon="{ui:SymbolIcon DismissCircle20}" Command="{Binding CancelCommand}" Margin="8,0,0,0" Height="34" />
+                <Rectangle Style="{StaticResource VerticalDivider}" Margin="12,6" />
+                <ui:Button Content="{l:Tr Search.Export}" Icon="{ui:SymbolIcon ArrowExportLtr20}" Command="{Binding ExportCommand}" Height="34" />
+            </StackPanel>
+
+            <ui:TextBox Grid.Column="1" Width="280" Margin="20,0,0,0" PlaceholderText="{l:Tr Search.QuickFilter}" Icon="{ui:SymbolIcon Search16}"
+                        ClearButtonEnabled="True" Text="{Binding QuickFilter, UpdateSourceTrigger=PropertyChanged}"
+                        ToolTip="{l:Tr Search.QuickFilterTooltip}" />
+
+            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock VerticalAlignment="Center" FontSize="13" Margin="0,0,14,0">
+                    <Run Text="{Binding VisibleCount, Mode=OneWay, StringFormat=N0}" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    <Run Text="{l:Tr Search.Emails}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </TextBlock>
+                <Border Style="{StaticResource Pill}" Margin="0,0,14,0" Visibility="{Binding SelectedCount, Converter={StaticResource ZeroToVisible}, ConverterParameter=invert}">
+                    <TextBlock Text="{Binding SelectedCountText}" FontSize="12" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                </Border>
+                <ToggleButton x:Name="DomainToggle" Style="{StaticResource DropDownToggle}" ToolTip="{l:Tr Search.ByDomainTooltip}">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="Tag16" FontSize="14" Margin="0,0,8,0" />
+                        <TextBlock Text="{l:Tr Search.ByDomain}" FontSize="12.5" />
+                    </StackPanel>
+                </ToggleButton>
+                <Popup IsOpen="{Binding IsChecked, ElementName=DomainToggle}" PlacementTarget="{Binding ElementName=DomainToggle}" StaysOpen="False"
+                       AllowsTransparency="True" Placement="Bottom" PopupAnimation="Fade" HorizontalOffset="-160">
+                    <Border Style="{StaticResource Flyout}" Width="360" MaxHeight="440">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="{l:Tr Search.ByDomainTitle}" Style="{StaticResource SectionTitle}" Margin="0,0,0,10" />
+                            <TextBlock DockPanel.Dock="Top" Text="{l:Tr Search.ByDomainEmpty}" Style="{StaticResource SecondaryText}"
+                                       Visibility="{Binding HasResults, Converter={StaticResource InverseBoolToVisibility}}" />
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding DomainCounts}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,3">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Domain}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" />
+                                                <Border Grid.Column="1" Style="{StaticResource Pill}" Margin="12,0,0,0">
+                                                    <TextBlock Text="{Binding Count, StringFormat=N0}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                                </Border>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+                </Popup>
+                <ToggleButton x:Name="PreviewToggle" Style="{StaticResource IconToggle}" Margin="8,0,0,0" ToolTip="{l:Tr Search.TogglePreview}"
+                              Checked="OnPreviewToggled" Unchecked="OnPreviewToggled">
+                    <ui:SymbolIcon Symbol="PanelRight20" FontSize="18" />
+                </ToggleButton>
+            </StackPanel>
+        </Grid>
+
+        <!-- ============ Risultati + anteprima ============ -->
+        <Grid Grid.Row="5" MinHeight="200">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="360" />
+                <ColumnDefinition x:Name="SplitterColumn" Width="12" />
+                <ColumnDefinition x:Name="PreviewColumn" Width="420" MinWidth="0" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource Card}" Padding="0,0,0,4">
+                <Grid>
+                    <DataGrid x:Name="ResultsGrid" Style="{StaticResource ResultsGrid}"
+                              ItemsSource="{Binding ResultsView}"
+                              SelectedItem="{Binding SelectedRecord}"
+                              AutoGenerateColumns="False" IsReadOnly="True"
+                              SelectionMode="Extended" SelectionUnit="FullRow"
+                              CanUserResizeColumns="True" CanUserSortColumns="True" CanUserReorderColumns="True" CanUserAddRows="False" CanUserDeleteRows="False"
+                              EnableRowVirtualization="True" EnableColumnVirtualization="True"
+                              VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                              ScrollViewer.CanContentScroll="True"
+                              Sorting="OnSorting" SelectionChanged="OnSelectionChanged" MouseDoubleClick="OnRowDoubleClick">
+                        <DataGrid.InputBindings>
+                            <KeyBinding Key="C" Modifiers="Control" Command="{Binding CopyRowsCommand}" />
+                            <KeyBinding Key="Enter" Command="{Binding OpenInOutlookCommand}" />
+                        </DataGrid.InputBindings>
+                        <DataGrid.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="{l:Tr Menu.OpenInOutlook}" Command="{Binding OpenInOutlookCommand}" InputGestureText="{l:Tr Key.Enter}">
+                                    <MenuItem.Icon><ui:SymbolIcon Symbol="Open16" /></MenuItem.Icon>
+                                </MenuItem>
+                                <Separator />
+                                <MenuItem Header="{l:Tr Menu.CopyRows}" Command="{Binding CopyRowsCommand}" InputGestureText="Ctrl+C">
+                                    <MenuItem.Icon><ui:SymbolIcon Symbol="Copy16" /></MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="{l:Tr Menu.CopyAddresses}" Command="{Binding CopyAddressesCommand}">
+                                    <MenuItem.Icon><ui:SymbolIcon Symbol="PersonMail16" /></MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="{l:Tr Menu.CopySubject}" Command="{Binding CopySubjectCommand}">
+                                    <MenuItem.Icon><ui:SymbolIcon Symbol="DocumentText16" /></MenuItem.Icon>
+                                </MenuItem>
+                                <Separator />
+                                <MenuItem Header="{l:Tr Menu.AddDomain}" Command="{Binding AddDomainToFilterCommand}">
+                                    <MenuItem.Icon><ui:SymbolIcon Symbol="Filter16" /></MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="{l:Tr Menu.ExcludeDomain}" Command="{Binding ExcludeDomainCommand}">
+                                    <MenuItem.Icon><ui:SymbolIcon Symbol="Dismiss16" /></MenuItem.Icon>
+                                </MenuItem>
+                                <Separator />
+                                <MenuItem Header="{l:Tr Menu.Export}" Command="{Binding ExportCommand}">
+                                    <MenuItem.Icon><ui:SymbolIcon Symbol="ArrowExportLtr20" /></MenuItem.Icon>
+                                </MenuItem>
+                            </ContextMenu>
+                        </DataGrid.ContextMenu>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{l:Tr Results.Column.Received}" Binding="{Binding ReceivedTime, StringFormat=g}" SortMemberPath="ReceivedTime" Width="138"
+                                                SortDirection="Descending" ElementStyle="{StaticResource CellTextSecondary}" />
+                            <DataGridTemplateColumn Header="{l:Tr Results.Column.Domain}" SortMemberPath="SenderDomain" Width="160">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource Pill}" ToolTip="{Binding SenderDomain}">
+                                            <TextBlock Text="{Binding SenderDomain}" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="{l:Tr Results.Column.SenderName}" Binding="{Binding SenderName}" SortMemberPath="SenderName" Width="150" ElementStyle="{StaticResource CellText}" />
+                            <DataGridTextColumn Header="{l:Tr Results.Column.SenderAddress}" Binding="{Binding SenderAddress}" SortMemberPath="SenderAddress" Width="200" ElementStyle="{StaticResource CellTextSecondary}" />
+                            <DataGridTextColumn Header="{l:Tr Results.Column.Subject}" Binding="{Binding Subject}" SortMemberPath="Subject" Width="280" ElementStyle="{StaticResource CellTextStrong}" />
+                            <DataGridTextColumn Header="{l:Tr Results.Column.Preview}" Binding="{Binding BodyPreview}" SortMemberPath="BodyPreview" Width="260" ElementStyle="{StaticResource CellTextSecondary}" />
+                            <DataGridTextColumn Header="{l:Tr Results.Column.Folder}" Binding="{Binding FolderPath}" SortMemberPath="FolderPath" Width="200" ElementStyle="{StaticResource CellTextSecondary}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Stato vuoto -->
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="380" Margin="24,40,24,0" IsHitTestVisible="False"
+                                Visibility="{Binding ShowEmptyState, Converter={StaticResource BoolToVisibility}}">
+                        <Border Width="64" Height="64" CornerRadius="32" Background="{DynamicResource SubtleFillColorSecondaryBrush}" HorizontalAlignment="Center">
+                            <Grid>
+                                <ui:SymbolIcon Symbol="DocumentSearch24" FontSize="30" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Visibility="{Binding IsSearching, Converter={StaticResource InverseBoolToVisibility}}" />
+                                <ui:ProgressRing IsIndeterminate="True" Width="32" Height="32" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                 Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}}" />
+                            </Grid>
+                        </Border>
+                        <TextBlock Text="{Binding EmptyTitle}" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,16,0,6"
+                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <TextBlock Text="{Binding EmptyMessage}" Style="{StaticResource SecondaryText}" FontSize="13" TextAlignment="Center" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <GridSplitter x:Name="PreviewSplitter" Grid.Column="1" Width="12" HorizontalAlignment="Stretch" Background="Transparent"
+                          ResizeBehavior="PreviousAndNext" ShowsPreview="False" DragCompleted="OnSplitterDragCompleted" Cursor="SizeWE" />
+
+            <!-- ============ Anteprima ============ -->
+            <Border x:Name="PreviewPanel" Grid.Column="2" Style="{StaticResource Card}" Padding="0">
+                <Grid>
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="32" Visibility="{Binding SelectedRecord, Converter={StaticResource NullToVisible}}">
+                        <ui:SymbolIcon Symbol="Mail24" FontSize="36" Foreground="{DynamicResource TextFillColorTertiaryBrush}" HorizontalAlignment="Center" />
+                        <TextBlock Text="{l:Tr Preview.NoneTitle}" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,12,0,4"
+                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <TextBlock Text="{l:Tr Preview.NoneMessage}" Style="{StaticResource SecondaryText}"
+                                   TextAlignment="Center" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <DockPanel Visibility="{Binding SelectedRecord, Converter={StaticResource NullToCollapsed}}">
+                        <!-- Intestazione messaggio -->
+                        <Border DockPanel.Dock="Top" Padding="20,16,14,14" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
+                            <StackPanel>
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="8,-4,0,0">
+                                        <Button Style="{StaticResource IconButton}" Command="{Binding CopyPreviewCommand}" ToolTip="{l:Tr Preview.Copy}">
+                                            <ui:SymbolIcon Symbol="Copy16" FontSize="16" />
+                                        </Button>
+                                        <Button Style="{StaticResource IconButton}" Command="{Binding OpenInOutlookCommand}" ToolTip="{l:Tr Menu.OpenInOutlook}">
+                                            <ui:SymbolIcon Symbol="Open16" FontSize="16" />
+                                        </Button>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding SelectedRecord.Subject}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                </DockPanel>
+                                <Grid Margin="0,14,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="38" Height="38" CornerRadius="19" Background="{DynamicResource AccentFillColorDefaultBrush}" VerticalAlignment="Top">
+                                        <TextBlock Text="{Binding SelectedRecord.SenderName, Converter={StaticResource Initials}}" FontWeight="SemiBold" FontSize="14"
+                                                   Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                        <TextBlock Text="{Binding SelectedRecord.SenderName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                        <TextBlock Text="{Binding SelectedRecord.SenderAddress}" Style="{StaticResource SecondaryText}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
+                                    </StackPanel>
+                                </Grid>
+                                <WrapPanel Margin="0,12,0,0">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,16,4">
+                                        <ui:SymbolIcon Symbol="Clock16" FontSize="14" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Margin="0,0,6,0" />
+                                        <TextBlock Style="{StaticResource SecondaryText}" Text="{Binding SelectedRecord.ReceivedTime, StringFormat='{}{0:f}'}" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4" ToolTip="{Binding SelectedRecord.FolderPath}">
+                                        <ui:SymbolIcon Symbol="Folder16" FontSize="14" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Margin="0,0,6,0" />
+                                        <TextBlock Style="{StaticResource SecondaryText}" Text="{Binding SelectedRecord.FolderPath}" TextTrimming="CharacterEllipsis" MaxWidth="320" />
+                                    </StackPanel>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Corpo (solo testo semplice: nessun HTML, immagini remote o allegati) -->
+                        <Grid>
+                            <TextBox Text="{Binding PreviewBody, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" TextAlignment="Left"
+                                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                     BorderThickness="0" Background="Transparent" Padding="16,14,14,14" FontSize="13.5"
+                                     Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <ui:ProgressRing IsIndeterminate="True" Width="28" Height="28" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,40,0,0"
+                                             Visibility="{Binding IsPreviewLoading, Converter={StaticResource BoolToVisibility}}" />
+                            <ui:InfoBar Title="{l:Tr Preview.Unavailable}" Message="{Binding PreviewError}" Severity="Error" IsOpen="True" IsClosable="False"
+                                        VerticalAlignment="Top" Margin="14"
+                                        Visibility="{Binding PreviewError, Converter={StaticResource NullToCollapsed}}" />
+                        </Grid>
+                    </DockPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ============ Barra di stato ============ -->
+        <Border Grid.Row="6" Margin="-24,12,-24,0" Padding="24,0" Height="34"
+                BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ProgressBar Width="160" Height="4" Minimum="0" Maximum="100" Value="{Binding ExportProgress}" Margin="0,0,12,0" VerticalAlignment="Center"
+                                 Visibility="{Binding IsExporting, Converter={StaticResource BoolToVisibility}}" />
+                    <ui:HyperlinkButton Content="{l:Tr Status.OpenExportFolder}" Icon="{ui:SymbolIcon FolderOpen20}" Command="{Binding OpenExportFolderCommand}"
+                                        Padding="6,2" FontSize="12" Visibility="{Binding LastExportPath, Converter={StaticResource NullToCollapsed}}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel Style="{StaticResource StatusItem}">
+                        <ui:ProgressRing IsIndeterminate="True" Width="12" Height="12" Margin="0,0,8,0"
+                                         Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}}" />
+                        <ui:SymbolIcon Symbol="DocumentSearch24" FontSize="14" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Margin="0,0,6,0"
+                                       Visibility="{Binding IsSearching, Converter={StaticResource InverseBoolToVisibility}}" />
+                        <TextBlock Text="{l:Tr Status.Scanned}" Style="{StaticResource StatusText}" />
+                        <TextBlock Text="{Binding ScannedCount, StringFormat=N0}" Style="{StaticResource StatusValue}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource StatusItem}">
+                        <ui:SymbolIcon Symbol="CheckmarkCircle16" FontSize="14" Foreground="{DynamicResource SystemFillColorSuccessBrush}" Margin="0,0,6,0" />
+                        <TextBlock Text="{l:Tr Status.Matched}" Style="{StaticResource StatusText}" />
+                        <TextBlock Text="{Binding MatchedCount, StringFormat=N0}" Style="{StaticResource StatusValue}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource StatusItem}">
+                        <ui:SymbolIcon Symbol="ErrorCircle16" FontSize="14" Margin="0,0,6,0" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                        <TextBlock Text="{l:Tr Status.ErrorCount}" Style="{StaticResource StatusText}" />
+                        <TextBlock Text="{Binding ErrorCount, StringFormat=N0}" Style="{StaticResource StatusValue}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource StatusItem}">
+                        <ui:SymbolIcon Symbol="Timer16" FontSize="14" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Margin="0,0,6,0" />
+                        <TextBlock Text="{Binding ElapsedText}" Style="{StaticResource StatusValue}" Margin="0" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource StatusItem}" Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}}" ToolTip="{Binding CurrentFolder}">
+                        <ui:SymbolIcon Symbol="Folder16" FontSize="14" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Margin="0,0,6,0" />
+                        <TextBlock Text="{Binding CurrentFolder}" Style="{StaticResource StatusText}" MaxWidth="320" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Rectangle Style="{StaticResource VerticalDivider}" Height="14" Margin="0,0,16,0" />
+                    <TextBlock Text="{Binding StatusText}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusText}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding StatusIsError}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

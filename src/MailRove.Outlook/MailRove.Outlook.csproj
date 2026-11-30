@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>MailRove.Outlook</RootNamespace>
+    <AssemblyName>MailRove.Outlook</AssemblyName>
+    <!-- L'accesso a Outlook avviene tramite late binding (IDispatch): nessun PIA richiesto. -->
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MailRove.Core\MailRove.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="MailRove.Tests" />
+  </ItemGroup>
+
+</Project>
