@@ -1,4 +1,5 @@
 using MailRove.Filtering;
+using MailRove.Infrastructure;
 using MailRove.Models;
 using MailRove.Services;
 
@@ -193,6 +194,30 @@ public class SearchEngineTests
         Assert.Single(results);
         Assert.Equal(1, summary.FoldersFailed);
         Assert.Equal(1, summary.FoldersScanned);
+    }
+
+    [Fact]
+    public void Folder_errors_never_write_folder_names_or_error_text_to_the_log()
+    {
+        var reader = new FakeReader();
+        reader.FailingFolders.Add("inbox");
+        var logger = new CapturingLogger();
+        new SearchEngine().Run(reader, new[] { Inbox }, MailFilter.Compile(new SearchCriteria(), Now), false, new SearchProgress(),
+            new SearchEngineOptions { Logger = logger }, CancellationToken.None);
+        Assert.NotEmpty(logger.Messages);
+        Assert.All(logger.Messages, m =>
+        {
+            Assert.DoesNotContain("Inbox", m);
+            Assert.DoesNotContain("cartella non accessibile", m);
+        });
+    }
+
+    private sealed class CapturingLogger : IAppLogger
+    {
+        public List<string> Messages { get; } = new();
+        public void Info(string message) => Messages.Add(message);
+        public void Warn(string message, Exception? exception = null) => Messages.Add(message);
+        public void Error(string message, Exception? exception = null) => Messages.Add(message);
     }
 
     [Fact]

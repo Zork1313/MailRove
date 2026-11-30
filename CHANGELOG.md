@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+- Code comments and diagnostic log messages are now in English.
+
+### Fixed
+- A folder that could not be read during a search no longer writes the folder name and the Outlook error text to the diagnostic log. Only the error type and code are logged.
+
 ## [0.3.0] - 2026-11-30
 
 ### Added

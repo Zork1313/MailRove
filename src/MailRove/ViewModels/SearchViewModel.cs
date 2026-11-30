@@ -423,7 +423,6 @@ public partial class SearchViewModel : ObservableObject
             if (summary.FoldersFailed > 0) text.Append(" · ").Append(Localizer.T("Status.FoldersFailed", summary.FoldersFailed));
             if (summary.RegexTimeouts > 0) text.Append(" · ").Append(Localizer.T("Status.RegexTimeouts", summary.RegexTimeouts));
             SetStatus(text.ToString(), summary.Errors > 0 && summary.Matched == 0);
-            foreach (var w in _progress.DrainWarnings()) _logger.Warn(w);
         }
         catch (Exception ex)
         {
