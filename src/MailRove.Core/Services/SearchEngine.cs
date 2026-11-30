@@ -100,7 +100,6 @@ public sealed class SearchEngine
             {
                 foldersFailed++;
                 progress.AddError();
-                progress.AddWarning(Localization.Localizer.T("Search.Warning.FolderFailed", folder.Path, ex.Message));
                 options.Logger?.Error("Error while scanning a folder", ex);
             }
         }

@@ -294,7 +294,6 @@
   "Search.Subtitle": "E-Mails von den gewünschten Domänen suchen, ansehen und exportieren.",
   "Search.Title": "E-Mail-Suche",
   "Search.TogglePreview": "Vorschaubereich ein- oder ausblenden",
-  "Search.Warning.FolderFailed": "Der Ordner „{0}“ kann nicht durchsucht werden: {1}",
   "Settings.Appearance": "Darstellung",
   "Settings.CsvBom": "UTF-8-BOM in CSV-Dateien",
   "Settings.CsvBomDescription": "Empfohlen: Excel erkennt Umlaute und Sonderzeichen korrekt.",

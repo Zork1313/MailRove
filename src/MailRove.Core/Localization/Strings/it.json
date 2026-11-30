@@ -294,7 +294,6 @@
   "Search.Subtitle": "Cerca, consulta ed esporta le email ricevute dai domini che ti interessano.",
   "Search.Title": "Ricerca email",
   "Search.TogglePreview": "Mostra o nascondi il pannello di anteprima",
-  "Search.Warning.FolderFailed": "Impossibile analizzare la cartella \"{0}\": {1}",
   "Settings.Appearance": "Aspetto",
   "Settings.CsvBom": "BOM UTF-8 nei file CSV",
   "Settings.CsvBomDescription": "Consigliato: permette a Excel di riconoscere correttamente le lettere accentate.",

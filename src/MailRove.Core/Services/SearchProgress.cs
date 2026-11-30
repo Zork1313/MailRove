@@ -17,7 +17,6 @@ public sealed class SearchProgress
     private int _folderIndex;
     private int _folderCount;
     private string _currentFolder = string.Empty;
-    private readonly ConcurrentQueue<string> _warnings = new();
 
     public long Scanned => Interlocked.Read(ref _scanned);
     public long Matched => Interlocked.Read(ref _matched);
@@ -45,20 +44,11 @@ public sealed class SearchProgress
         Interlocked.Increment(ref _matched);
     }
 
-    public void AddWarning(string message) => _warnings.Enqueue(message);
-
     /// <summary>Takes the results produced since the last call (at most <paramref name="max"/>).</summary>
     public List<MailRecord> DrainMatches(int max = int.MaxValue)
     {
         var list = new List<MailRecord>();
         while (list.Count < max && _pending.TryDequeue(out var r)) list.Add(r);
-        return list;
-    }
-
-    public List<string> DrainWarnings()
-    {
-        var list = new List<string>();
-        while (_warnings.TryDequeue(out var w)) list.Add(w);
         return list;
     }
 }

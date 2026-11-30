@@ -294,7 +294,6 @@
   "Search.Subtitle": "Search, review and export the emails received from the domains you care about.",
   "Search.Title": "Email search",
   "Search.TogglePreview": "Show or hide the preview pane",
-  "Search.Warning.FolderFailed": "Unable to search the folder \"{0}\": {1}",
   "Settings.Appearance": "Appearance",
   "Settings.CsvBom": "UTF-8 BOM in CSV files",
   "Settings.CsvBomDescription": "Recommended: lets Excel recognize accented characters correctly.",
