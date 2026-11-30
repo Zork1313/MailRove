@@ -6,11 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-01
+
 ### Changed
 - Code comments and diagnostic log messages are now in English.
+- GitHub Actions updated to their Node 24 versions (checkout v7, setup-dotnet v6, upload-artifact v7).
+- Test runner updated to xunit.runner.visualstudio 4.0.1. Dependabot no longer proposes major updates of Microsoft.Extensions.* while MailRove targets .NET 10.
 
 ### Fixed
 - A folder that could not be read during a search no longer writes the folder name and the Outlook error text to the diagnostic log. Only the error type and code are logged.
+- The release workflow now restores the whole solution before the dependency license check.
 
 ## [0.3.0] - 2026-11-30
 
@@ -43,7 +48,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 - First version: read-only search of classic Outlook mailboxes through COM on a dedicated STA thread, sender/subject/body/date/folder filters, virtualized results grid with preview, export to XLSX, CSV, JSON and TXT, saved filters, dark/light/system theme.
 
-[Unreleased]: ../../compare/v0.3.0...HEAD
+[Unreleased]: ../../compare/v0.3.1...HEAD
+[0.3.1]: ../../releases/tag/v0.3.1
 [0.3.0]: ../../releases/tag/v0.3.0
 [0.2.0]: ../../releases/tag/v0.2.0
 [0.1.0]: ../../releases/tag/v0.1.0
