@@ -43,7 +43,8 @@ function Publish-Variant([string]$name, [string]$zipSuffix, [string[]]$extra) {
         if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
         Compress-Archive -Path (Join-Path $out '*') -DestinationPath $zipPath
         $hash = (Get-FileHash $zipPath -Algorithm SHA256).Hash.ToLower()
-        "$hash  $(Split-Path $zipPath -Leaf)" | Set-Content "$zipPath.sha256" -Encoding ascii
+        # LF line ending so that `sha256sum -c` also works on Linux and macOS.
+        [IO.File]::WriteAllText("$zipPath.sha256", "$hash  $(Split-Path $zipPath -Leaf)`n", [Text.Encoding]::ASCII)
         Write-Host "    $zipPath" -ForegroundColor Green
     }
 }

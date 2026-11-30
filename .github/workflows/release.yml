@@ -78,7 +78,8 @@ jobs:
           $zip = "MailRove-${{ steps.version.outputs.version }}-win-x64-portable.zip"
           Compress-Archive -Path out/MailRove/* -DestinationPath $zip
           $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
-          "$hash  $zip" | Set-Content "$zip.sha256" -Encoding ascii
+          # LF line ending so that `sha256sum -c` also works on Linux and macOS.
+          [IO.File]::WriteAllText((Join-Path $PWD "$zip.sha256"), "$hash  $zip`n", [Text.Encoding]::ASCII)
           "zip=$zip" >> $env:GITHUB_OUTPUT
 
       - name: Extract release notes
