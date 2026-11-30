@@ -52,8 +52,11 @@ jobs:
         with:
           global-json-file: global.json
 
+      - name: Restore
+        run: dotnet restore MailRove.sln
+
       - name: Test
-        run: dotnet test tests/MailRove.Tests --configuration Release
+        run: dotnet test tests/MailRove.Tests --configuration Release --no-restore
 
       - name: Check dependency licenses
         shell: pwsh
