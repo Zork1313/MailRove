@@ -4,7 +4,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <Deterministic>true</Deterministic>
-    <Version>0.3.1</Version>
+    <Version>0.3.2</Version>
     <Product>MailRove</Product>
     <Company>MailRove contributors</Company>
     <Copyright>Copyright (c) 2026 MailRove contributors</Copyright>

@@ -6,8 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-01
+
 ### Fixed
 - The `.sha256` checksum file now uses an LF line ending, so `sha256sum -c` works on Linux and macOS.
+
+### Removed
+- Unused internal search warning code and its translation key.
 
 ## [0.3.1] - 2026-12-01
 
@@ -51,7 +56,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 - First version: read-only search of classic Outlook mailboxes through COM on a dedicated STA thread, sender/subject/body/date/folder filters, virtualized results grid with preview, export to XLSX, CSV, JSON and TXT, saved filters, dark/light/system theme.
 
-[Unreleased]: ../../compare/v0.3.1...HEAD
+[Unreleased]: ../../compare/v0.3.2...HEAD
+[0.3.2]: ../../releases/tag/v0.3.2
 [0.3.1]: ../../releases/tag/v0.3.1
 [0.3.0]: ../../releases/tag/v0.3.0
 [0.2.0]: ../../releases/tag/v0.2.0
