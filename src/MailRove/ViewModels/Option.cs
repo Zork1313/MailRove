@@ -5,7 +5,7 @@ using MailRove.Localization;
 
 namespace MailRove.App.ViewModels;
 
-/// <summary>Voce di un elenco a discesa: valore + chiave di traduzione. L'etichetta si aggiorna al cambio di lingua.</summary>
+/// <summary>Drop-down list item: value + translation key. The label updates when the language changes.</summary>
 public sealed class Option<T> : INotifyPropertyChanged
 {
     public Option(T value, string labelKey)
@@ -49,14 +49,14 @@ public static class Options
         new Option<char>('|', "Export.Separator.Pipe"),
     };
 
-    /// <summary>Lingue dell'interfaccia: "auto" segue la lingua di Windows.</summary>
+    /// <summary>UI languages: "auto" follows the Windows language.</summary>
     public static IReadOnlyList<LanguageOption> Languages { get; } =
         new[] { new LanguageOption(Localizer.AutomaticLanguage, null) }
             .Concat(Localizer.Languages.Select(l => new LanguageOption(l.Code, l.NativeName)))
             .ToArray();
 }
 
-/// <summary>Voce del selettore lingua: le lingue sono mostrate nel proprio nome nativo.</summary>
+/// <summary>Language selector item: each language is shown by its native name.</summary>
 public sealed class LanguageOption : INotifyPropertyChanged
 {
     private readonly string? _nativeName;

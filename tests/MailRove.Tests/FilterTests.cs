@@ -157,10 +157,10 @@ public class MailFilterTests
         var f = MailFilter.Compile(Criteria(), Now);
         var recent = Now.AddDays(-1);
         Assert.True(f.Matches(recent, "a@example.com", "example.com", "Richiesta RAS", "Serve una verifica"));
-        Assert.False(f.Matches(recent, "a@other.example", "other.example", "Richiesta RAS", "Serve una verifica")); // mittente
-        Assert.False(f.Matches(recent, "a@example.com", "example.com", "Altro oggetto", "Serve una verifica"));    // oggetto
-        Assert.False(f.Matches(recent, "a@example.com", "example.com", "Richiesta RAS", "Nessun controllo"));      // corpo
-        Assert.False(f.Matches(Now.AddDays(-40), "a@example.com", "example.com", "Richiesta RAS", "verifica"));    // data
+        Assert.False(f.Matches(recent, "a@other.example", "other.example", "Richiesta RAS", "Serve una verifica")); // sender
+        Assert.False(f.Matches(recent, "a@example.com", "example.com", "Altro oggetto", "Serve una verifica"));    // subject
+        Assert.False(f.Matches(recent, "a@example.com", "example.com", "Richiesta RAS", "Nessun controllo"));      // body
+        Assert.False(f.Matches(Now.AddDays(-40), "a@example.com", "example.com", "Richiesta RAS", "verifica"));    // date
     }
 
     [Fact]

@@ -4,8 +4,8 @@ using MailRove.Models;
 namespace MailRove.Services;
 
 /// <summary>
-/// Stato condiviso (thread-safe) di una ricerca in corso. Il thread COM produce risultati e contatori,
-/// l'interfaccia li legge periodicamente (aggiornamento progressivo senza bloccare la UI).
+/// Shared (thread-safe) state of a running search. The COM thread produces results and counters,
+/// and the UI reads them periodically (incremental updates without blocking the UI).
 /// </summary>
 public sealed class SearchProgress
 {
@@ -47,7 +47,7 @@ public sealed class SearchProgress
 
     public void AddWarning(string message) => _warnings.Enqueue(message);
 
-    /// <summary>Preleva i risultati prodotti dall'ultima chiamata (al massimo <paramref name="max"/>).</summary>
+    /// <summary>Takes the results produced since the last call (at most <paramref name="max"/>).</summary>
     public List<MailRecord> DrainMatches(int max = int.MaxValue)
     {
         var list = new List<MailRecord>();

@@ -8,9 +8,9 @@ using static MailRove.Outlook.OutlookConstants;
 namespace MailRove.Outlook;
 
 /// <summary>
-/// Lettura dei messaggi tramite Outlook. Usa <c>Folder.GetTable</c> (lettura delle sole colonne necessarie, senza
-/// aprire gli elementi) con prefiltro sulla data; se non disponibile ricade su <c>Items.Restrict</c>.
-/// Da usare esclusivamente sul thread STA proprietario della sessione.
+/// Reads messages through Outlook. Uses <c>Folder.GetTable</c> (reads only the needed columns, without
+/// opening the items) with a date prefilter; falls back to <c>Items.Restrict</c> when unavailable.
+/// Use only on the STA thread that owns the session.
 /// </summary>
 internal sealed class OutlookStoreReader : IMailStoreReader
 {
@@ -32,7 +32,7 @@ internal sealed class OutlookStoreReader : IMailStoreReader
         (Col.RepresentingSmtp, PR_SENT_REPRESENTING_SMTP_ADDRESS, null, false),
         (Col.MessageClass, "MessageClass", PR_MESSAGE_CLASS, false),
         (Col.MessageId, PR_INTERNET_MESSAGE_ID, null, false),
-        // Nelle tabelle Outlook le stringhe lunghe sono troncate: si ottiene un'anteprima senza aprire il messaggio.
+        // Outlook tables truncate long strings, which gives a preview without opening the message.
         (Col.Body, PR_BODY, null, false),
     };
 
@@ -43,8 +43,8 @@ internal sealed class OutlookStoreReader : IMailStoreReader
         _logger = logger;
     }
 
-    /// <summary>Filtro Jet sulla data di ricezione (ora locale, formato data/ora delle impostazioni internazionali come richiesto da Outlook).
-    /// L'intervallo è allargato di un giorno per lato: il filtro esatto viene riapplicato dal motore.</summary>
+    /// <summary>Jet filter on the received date (local time, in the regional date/time format that Outlook requires).
+    /// The range is widened by one day on each side: the engine applies the exact filter again.</summary>
     internal static string? BuildDateFilter(DateTime? start, DateTime? endExclusive, CultureInfo culture)
     {
         var parts = new List<string>();
@@ -181,7 +181,7 @@ internal sealed class OutlookStoreReader : IMailStoreReader
         };
     }
 
-    /// <summary>Percorso alternativo: Items.Restrict + GetFirst/GetNext (più lento, apre ogni elemento).</summary>
+    /// <summary>Fallback path: Items.Restrict + GetFirst/GetNext (slower, opens every item).</summary>
     private IEnumerable<RawMailRow> ReadViaItems(dynamic folder, string? filter, FolderScanTarget target,
         Action<Exception> onRowError, CancellationToken ct)
     {
@@ -236,7 +236,7 @@ internal sealed class OutlookStoreReader : IMailStoreReader
         }
         catch
         {
-            // proprietà facoltative
+            // optional properties
         }
 
         DateTime received = item.ReceivedTime is DateTime d && d.Year < 4000 ? d : DateTime.MinValue;
@@ -269,7 +269,7 @@ internal sealed class OutlookStoreReader : IMailStoreReader
     {
         using var scope = new ComScope();
         dynamic item = scope.Track(ns.GetItemFromID(entryId, storeId));
-        // Solo testo semplice: l'HTML non viene mai caricato né interpretato.
+        // Plain text only: HTML is never loaded or rendered.
         return (item.Body as string) ?? string.Empty;
     }
 
@@ -305,7 +305,7 @@ internal sealed class OutlookStoreReader : IMailStoreReader
                 }
                 catch
                 {
-                    // ignorato
+                    // ignored
                 }
             }
         }
@@ -315,7 +315,7 @@ internal sealed class OutlookStoreReader : IMailStoreReader
         return smtp;
     }
 
-    /// <summary>Risolve un AddressEntry (utente Exchange, lista di distribuzione, contatto, SMTP) nell'indirizzo SMTP primario.</summary>
+    /// <summary>Resolves an AddressEntry (Exchange user, distribution list, contact, SMTP) to its primary SMTP address.</summary>
     internal static string? ResolveAddressEntry(dynamic addressEntry, ComScope scope)
     {
         int type;
@@ -361,7 +361,7 @@ internal sealed class OutlookStoreReader : IMailStoreReader
             }
             catch
             {
-                // ignorato
+                // ignored
             }
         }
 

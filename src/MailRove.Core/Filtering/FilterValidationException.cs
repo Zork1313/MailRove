@@ -1,6 +1,6 @@
 namespace MailRove.Filtering;
 
-/// <summary>Errore di configurazione dei filtri, mostrato all'utente prima di avviare la ricerca.</summary>
+/// <summary>Filter configuration error, shown to the user before the search starts.</summary>
 public sealed class FilterValidationException : Exception
 {
     public FilterValidationException(string message) : base(message) { }

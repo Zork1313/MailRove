@@ -2,7 +2,7 @@ using MailRove.Models;
 
 namespace MailRove.Services;
 
-/// <summary>Metadati grezzi di un messaggio, letti senza aprire l'elemento (es. tramite Outlook Table).</summary>
+/// <summary>Raw message metadata, read without opening the item (e.g. through an Outlook Table).</summary>
 public sealed class RawMailRow
 {
     public required string EntryId { get; init; }
@@ -16,27 +16,27 @@ public sealed class RawMailRow
     public string? SentRepresentingSmtpAddress { get; init; }
     public string? MessageClass { get; init; }
     public string? InternetMessageId { get; init; }
-    /// <summary>Prime righe del corpo, se disponibili senza aprire l'elemento.</summary>
+    /// <summary>First lines of the body, if available without opening the item.</summary>
     public string? BodyPreview { get; init; }
     public string FolderPath { get; init; } = string.Empty;
 }
 
 /// <summary>
-/// Sorgente dei messaggi. L'implementazione Outlook viene invocata esclusivamente sul thread STA proprietario.
+/// Message source. The Outlook implementation is only ever called on the owning STA thread.
 /// </summary>
 public interface IMailStoreReader
 {
     /// <summary>
-    /// Enumera i messaggi della cartella. L'intervallo è un suggerimento per il prefiltraggio
-    /// (il filtro esatto viene sempre riapplicato). Gli errori sui singoli elementi vanno segnalati
-    /// tramite <paramref name="onRowError"/> senza interrompere l'enumerazione.
+    /// Enumerates the messages in a folder. The range is a hint for prefiltering
+    /// (the exact filter is always applied again). Errors on individual items must be reported
+    /// through <paramref name="onRowError"/> without stopping the enumeration.
     /// </summary>
     IEnumerable<RawMailRow> ReadRows(FolderScanTarget folder, DateTime? start, DateTime? endExclusive,
         Action<Exception> onRowError, CancellationToken cancellationToken);
 
-    /// <summary>Legge il corpo in testo semplice.</summary>
+    /// <summary>Reads the body as plain text.</summary>
     string? ReadBody(RawMailRow row);
 
-    /// <summary>Risolve l'indirizzo SMTP del mittente quando non presente nei metadati (es. mittenti Exchange interni).</summary>
+    /// <summary>Resolves the sender's SMTP address when it is missing from the metadata (e.g. internal Exchange senders).</summary>
     string? ResolveSenderSmtp(RawMailRow row);
 }

@@ -3,8 +3,8 @@ using System.Collections.Concurrent;
 namespace MailRove.Outlook.Infrastructure;
 
 /// <summary>
-/// Thread STA dedicato che possiede tutti gli oggetti COM di Outlook.
-/// Le operazioni vengono accodate ed eseguite in ordine; gli oggetti COM non lasciano mai questo thread.
+/// Dedicated STA thread that owns every Outlook COM object.
+/// Operations are queued and run in order; COM objects never leave this thread.
 /// </summary>
 public sealed class StaWorker : IDisposable
 {
@@ -57,8 +57,8 @@ public sealed class StaWorker : IDisposable
         InvokeAsync(() => { action(); return true; }, cancellationToken);
 
     /// <summary>
-    /// Esegue le operazioni brevi in coda (es. caricamento anteprima) durante un'operazione lunga.
-    /// Va chiamato solo dal thread STA.
+    /// Runs short queued operations (e.g. loading a preview) during a long-running operation.
+    /// Must be called only from the STA thread.
     /// </summary>
     public void ProcessPending(int max = 8)
     {

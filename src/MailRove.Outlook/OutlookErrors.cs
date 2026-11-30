@@ -3,7 +3,7 @@ using MailRove.Services;
 
 namespace MailRove.Outlook;
 
-/// <summary>Traduce gli errori COM di Outlook in messaggi comprensibili.</summary>
+/// <summary>Translates Outlook COM errors into user-friendly messages.</summary>
 public static class OutlookErrors
 {
     public const int CO_E_SERVER_EXEC_FAILURE = unchecked((int)0x80080005);
@@ -46,7 +46,7 @@ public static class OutlookErrors
         };
     }
 
-    /// <summary>True se l'errore indica che la connessione a Outlook non è più valida.</summary>
+    /// <summary>True if the error means the connection to Outlook is no longer valid.</summary>
     public static bool IsDisconnected(Exception ex) =>
         ex.HResult is RPC_S_SERVER_UNAVAILABLE or RPC_E_DISCONNECTED or CO_E_SERVER_EXEC_FAILURE
         || ex is InvalidComObjectException;

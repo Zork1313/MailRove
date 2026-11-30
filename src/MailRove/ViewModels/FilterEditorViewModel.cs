@@ -14,7 +14,7 @@ public partial class ConditionViewModel : ObservableObject
     public IReadOnlyList<Option<TextMatchMode>> Modes => Options.MatchModes;
 }
 
-/// <summary>Gruppo di condizioni su oggetto o corpo.</summary>
+/// <summary>Group of conditions on the subject or body.</summary>
 public partial class ConditionGroupViewModel : ObservableObject
 {
     public ConditionGroupViewModel(string titleKey, string placeholderKey)
@@ -35,7 +35,7 @@ public partial class ConditionGroupViewModel : ObservableObject
         Conditions.Add(new ConditionViewModel());
     }
 
-    /// <summary>Notifica qualsiasi modifica alle condizioni (per il riepilogo dei filtri).</summary>
+    /// <summary>Reports any change to the conditions (for the filter summary).</summary>
     public event EventHandler? Changed;
 
     partial void OnOperatorChanged(LogicalOperator value) => Changed?.Invoke(this, EventArgs.Empty);
@@ -86,7 +86,7 @@ public partial class ConditionGroupViewModel : ObservableObject
     }
 }
 
-/// <summary>Pannello filtri: mittenti, oggetto, corpo, periodo e opzioni avanzate.</summary>
+/// <summary>Filter panel: senders, subject, body, period and advanced options.</summary>
 public partial class FilterEditorViewModel : ObservableObject
 {
     public FilterEditorViewModel()
@@ -103,7 +103,7 @@ public partial class FilterEditorViewModel : ObservableObject
         };
     }
 
-    /// <summary>Riepilogo dei filtri attivi, mostrato nell'intestazione del pannello filtri.</summary>
+    /// <summary>Summary of the active filters, shown in the filter panel header.</summary>
     public string Summary
     {
         get

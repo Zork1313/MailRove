@@ -5,9 +5,9 @@ using MailRove.Localization;
 namespace MailRove.Export;
 
 /// <summary>
-/// Esportazione XLSX con ClosedXML.
-/// Limite di 32.767 caratteri per cella: i testi più lunghi vengono troncati nella cella con un'indicazione esplicita
-/// e il testo completo viene riportato, suddiviso in parti, nel foglio "Testo esteso" (nessuna perdita di dati).
+/// XLSX export with ClosedXML.
+/// Cells are limited to 32,767 characters: longer texts are truncated in the cell with an explicit marker
+/// and the full text is written, split into parts, to the "Long text" sheet, so no data is lost.
 /// </summary>
 internal static class ExcelExporter
 {
@@ -102,9 +102,9 @@ internal static class ExcelExporter
 
     private static void SetText(IXLCell cell, string text, bool protect)
     {
-        // Il valore viene sempre scritto come testo (mai come formula). Per i valori che inizierebbero una formula
-        // si imposta inoltre il "prefisso apice" (come digitare ' in Excel), così anche una nuova modifica
-        // della cella da parte dell'utente non trasforma il contenuto in formula.
+        // The value is always written as text (never as a formula). Values that would start a formula
+        // also get the "quote prefix" (like typing ' in Excel), so that even if the user later edits
+        // the cell, its content is not turned into a formula.
         cell.SetValue(text);
         if (protect && FormulaGuard.IsDangerous(text))
             cell.Style.IncludeQuotePrefix = true;

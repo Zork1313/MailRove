@@ -4,7 +4,7 @@ using Wpf.Ui.Controls;
 
 namespace MailRove.App.Controls;
 
-/// <summary>Icona del tag: persona per un indirizzo completo, globo per un dominio.</summary>
+/// <summary>Tag icon: a person for a full address, a globe for a domain.</summary>
 public sealed class TagIconConverter : IValueConverter
 {
     public static readonly TagIconConverter Instance = new();

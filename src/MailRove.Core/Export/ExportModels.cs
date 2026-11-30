@@ -19,7 +19,7 @@ public sealed class ExportOptions
     public ExportFormat Format { get; set; } = ExportFormat.Xlsx;
     public List<ExportColumn> Columns { get; set; } = ExportColumns.All.ToList();
     public CsvOptions Csv { get; set; } = new();
-    /// <summary>Neutralizza i valori che Excel interpreterebbe come formule (=, +, -, @, tab, CR).</summary>
+    /// <summary>Neutralizes values that Excel would interpret as formulas (=, +, -, @, tab, CR).</summary>
     public bool ProtectAgainstFormulaInjection { get; set; } = true;
 }
 
@@ -54,7 +54,7 @@ public static class ExportColumns
     };
 }
 
-/// <summary>Fornisce il corpo completo dei messaggi durante l'esportazione (letto da Outlook su richiesta).</summary>
+/// <summary>Supplies the full message body during export (read from Outlook on demand).</summary>
 public interface IBodyProvider
 {
     Task<string> GetBodyAsync(MailRecord record, CancellationToken cancellationToken);

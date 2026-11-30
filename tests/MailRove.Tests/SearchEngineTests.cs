@@ -4,10 +4,10 @@ using MailRove.Services;
 
 namespace MailRove.Tests;
 
-/// <summary>Sorgente sintetica in memoria che simula Outlook (nessun accesso a posta reale).</summary>
+/// <summary>In-memory synthetic source that simulates Outlook (no access to real mail).</summary>
 internal sealed class FakeReader : IMailStoreReader
 {
-    public Dictionary<string, List<object>> Folders { get; } = new(); // RawMailRow oppure Exception
+    public Dictionary<string, List<object>> Folders { get; } = new(); // RawMailRow or Exception
     public Dictionary<string, string> Bodies { get; } = new();
     public HashSet<string> FailingFolders { get; } = new();
     public HashSet<string> FailingBodies { get; } = new();
@@ -95,9 +95,9 @@ public class SearchEngineTests
         const string dn = "/o=ExchangeLabs/ou=Exchange Administrative Group/cn=Recipients/cn=mario";
         reader.Folders["inbox"] = new List<object>
         {
-            FakeReader.Row("1", dn, type: "EX", smtpProp: "Mario@Example.com"),  // proprietà SMTP disponibile
-            FakeReader.Row("2", dn, type: "EX"),                                 // richiede risoluzione
-            FakeReader.Row("3", "/o=Org/cn=Recipients/cn=team", type: "EX"),     // lista di distribuzione
+            FakeReader.Row("1", dn, type: "EX", smtpProp: "Mario@Example.com"),  // SMTP property available
+            FakeReader.Row("2", dn, type: "EX"),                                 // needs resolution
+            FakeReader.Row("3", "/o=Org/cn=Recipients/cn=team", type: "EX"),     // distribution list
         };
         reader.ResolvedSenders["2"] = "mario@example.com";
         reader.ResolvedSenders["3"] = "Team@Example.com";
@@ -130,7 +130,7 @@ public class SearchEngineTests
             Body = { Conditions = { new TextCondition(TextMatchMode.Contains, "verifica") } }
         };
         var (_, results) = Run(reader, criteria);
-        Assert.Equal(1, reader.BodyReads); // solo l'elemento 1 supera oggetto e mittente
+        Assert.Equal(1, reader.BodyReads); // only item 1 passes the subject and sender filters
         Assert.Equal("Richiesta di verifica", Assert.Single(results).BodyPreview);
     }
 

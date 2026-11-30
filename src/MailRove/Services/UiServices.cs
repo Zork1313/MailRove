@@ -105,7 +105,7 @@ public sealed class ClipboardService : IClipboardService
 {
     public bool SetText(string text)
     {
-        // Gli appunti possono essere temporaneamente bloccati da altri processi: alcuni tentativi brevi.
+        // The clipboard can be briefly locked by other processes: retry a few times.
         for (int i = 0; i < 5; i++)
         {
             try
@@ -129,7 +129,7 @@ public interface IThemeService
 
 public sealed class ThemeService : IThemeService
 {
-    /// <summary>Colore d'accento dell'applicazione (blu Fluent), indipendente dall'accento di Windows.</summary>
+    /// <summary>Application accent color (Fluent blue), independent of the Windows accent.</summary>
     public static readonly System.Windows.Media.Color Accent = System.Windows.Media.Color.FromRgb(0x0F, 0x6C, 0xBD);
 
     private bool _watching;
@@ -139,7 +139,7 @@ public sealed class ThemeService : IThemeService
     {
         if (!_subscribed)
         {
-            // Dopo ogni cambio di tema (anche automatico, con "Tema di sistema") si riapplica l'accento dell'app.
+            // Re-apply the app accent after every theme change (including automatic ones with "System theme").
             ApplicationThemeManager.Changed += (current, _) => ApplyAccent(current);
             _subscribed = true;
         }
@@ -151,7 +151,7 @@ public sealed class ThemeService : IThemeService
             AppTheme.Dark => ApplicationTheme.Dark,
             _ => ApplicationThemeManager.GetSystemTheme() == SystemTheme.Dark ? ApplicationTheme.Dark : ApplicationTheme.Light
         };
-        // L'accento va impostato prima di caricare il nuovo tema: alcuni pennelli del tema vengono calcolati al caricamento.
+        // The accent must be set before loading the new theme: some theme brushes are computed at load time.
         ApplyAccent(target);
 
         if (theme == AppTheme.System)
@@ -173,8 +173,8 @@ public sealed class ThemeService : IThemeService
             ApplicationThemeManager.Apply(target, WindowBackdropType.Mica, false);
         }
         ApplyAccent(target);
-        // WPF UI completa la sostituzione dei dizionari del tema in modo asincrono: si riapplica l'accento
-        // anche al termine, altrimenti alcuni controlli (es. pulsanti primari) mantengono il colore del tema precedente.
+        // WPF UI finishes swapping the theme dictionaries asynchronously, so the accent is applied again
+        // afterwards too; otherwise some controls (e.g. primary buttons) keep the previous theme's color.
         Application.Current?.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ContextIdle,
             () => ApplyAccent(target));
     }

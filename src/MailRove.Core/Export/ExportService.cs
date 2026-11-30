@@ -13,8 +13,8 @@ public interface IExportService
 }
 
 /// <summary>
-/// Esportazione in XLSX, CSV, JSON e TXT. Il file viene scritto in un file temporaneo nella stessa cartella e
-/// rinominato solo al termine: un'esportazione annullata o fallita non lascia file parziali.
+/// Export to XLSX, CSV, JSON and TXT. Data is written to a temporary file in the same folder and
+/// renamed only at the end, so a cancelled or failed export never leaves a partial file.
 /// </summary>
 public sealed class ExportService : IExportService
 {
@@ -95,7 +95,7 @@ public sealed class ExportService : IExportService
         await writer.FlushAsync(ct).ConfigureAwait(false);
     }
 
-    /// <summary>Escape RFC 4180: il campo viene racchiuso tra virgolette se contiene separatore, virgolette o ritorni a capo.</summary>
+    /// <summary>RFC 4180 escaping: the field is quoted when it contains the separator, quotes or line breaks.</summary>
     public static string CsvEscape(string? value, char separator)
     {
         if (string.IsNullOrEmpty(value)) return string.Empty;
@@ -162,7 +162,7 @@ public sealed class ExportService : IExportService
         await writer.FlushAsync(ct).ConfigureAwait(false);
     }
 
-    /// <summary>Scorre i record leggendo il corpo solo se richiesto, con avanzamento e conteggio errori.</summary>
+    /// <summary>Iterates over the records, reading the body only when requested, with progress and error counting.</summary>
     internal sealed class RowSource
     {
         private readonly IReadOnlyList<MailRecord> _items;

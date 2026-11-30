@@ -176,7 +176,7 @@ public sealed class ExportTests : IDisposable
     [Fact]
     public async Task Excel_long_body_is_split_without_data_loss()
     {
-        var body = string.Concat(Enumerable.Range(0, 9000).Select(i => $"r{i:D5}|")) + "FINE"; // ~63.000 caratteri
+        var body = string.Concat(Enumerable.Range(0, 9000).Select(i => $"r{i:D5}|")) + "FINE"; // ~63,000 characters
         var bodies = new FakeBodies();
         bodies.Bodies["1"] = body;
         var result = await Export(ExportFormat.Xlsx, new[] { Rec("1") }, bodies, o => o.Columns = new() { ExportColumn.Subject, ExportColumn.Body });
@@ -192,7 +192,7 @@ public sealed class ExportTests : IDisposable
         var parts = overflow.RowsUsed().Skip(1).Select(r => r.Cell(4).GetString()).ToList();
         Assert.Equal(2, parts.Count);
         Assert.Equal(body, string.Concat(parts));
-        Assert.Equal(2, overflow.Cell(2, 1).GetValue<int>()); // riferimento alla riga nel foglio Email
+        Assert.Equal(2, overflow.Cell(2, 1).GetValue<int>()); // reference to the row in the Email sheet
     }
 
     [Fact]
@@ -228,7 +228,7 @@ public sealed class ExportTests : IDisposable
         Assert.Contains("Corpo:\r\nCorpo 2", text);
     }
 
-    // ---------------- Robustezza ----------------
+    // ---------------- Robustness ----------------
 
     [Fact]
     public async Task Unreadable_bodies_are_marked_explicitly()

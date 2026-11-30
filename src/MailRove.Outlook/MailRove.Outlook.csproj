@@ -4,7 +4,7 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <RootNamespace>MailRove.Outlook</RootNamespace>
     <AssemblyName>MailRove.Outlook</AssemblyName>
-    <!-- L'accesso a Outlook avviene tramite late binding (IDispatch): nessun PIA richiesto. -->
+    <!-- Outlook is accessed through late binding (IDispatch): no PIA required. -->
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
   </PropertyGroup>
 

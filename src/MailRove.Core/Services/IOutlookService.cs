@@ -3,23 +3,23 @@ using MailRove.Models;
 
 namespace MailRove.Services;
 
-/// <summary>Errore comprensibile all'utente relativo alla disponibilità di Outlook.</summary>
+/// <summary>User-friendly error about Outlook availability.</summary>
 public sealed class OutlookUnavailableException : Exception
 {
     public OutlookUnavailableException(string message, Exception? inner = null) : base(message, inner) { }
 }
 
-/// <summary>Accesso in sola lettura a Outlook classico. Tutte le chiamate COM avvengono su un thread STA dedicato.</summary>
+/// <summary>Read-only access to classic Outlook. All COM calls run on a dedicated STA thread.</summary>
 public interface IOutlookService : IDisposable
 {
     bool IsConnected { get; }
 
     Task<OutlookConnectionInfo> ConnectAsync(CancellationToken cancellationToken = default);
 
-    /// <summary>Caselle (store) presenti nel profilo Outlook, incluse quelle condivise aggiunte al profilo.</summary>
+    /// <summary>Mailboxes (stores) in the Outlook profile, including shared mailboxes added to the profile.</summary>
     Task<IReadOnlyList<MailboxInfo>> GetMailboxesAsync(CancellationToken cancellationToken = default);
 
-    /// <summary>Apre la Posta in arrivo di una casella condivisa tramite indirizzo (richiede permessi di lettura).</summary>
+    /// <summary>Opens the Inbox of a shared mailbox by address (requires read permission).</summary>
     Task<MailboxInfo> OpenSharedMailboxAsync(string smtpAddress, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<FolderNode>> GetFolderTreeAsync(MailboxInfo mailbox, CancellationToken cancellationToken = default);

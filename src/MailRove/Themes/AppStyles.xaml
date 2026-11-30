@@ -3,7 +3,7 @@
                     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                     xmlns:conv="clr-namespace:MailRove.App.Infrastructure">
 
-    <!-- ====================================================================== Convertitori -->
+    <!-- ====================================================================== Converters -->
     <conv:BoolToVisibilityConverter x:Key="BoolToVisibility" />
     <conv:BoolToVisibilityConverter x:Key="InverseBoolToVisibility" Invert="True" />
     <conv:NullToVisibilityConverter x:Key="NullToCollapsed" />
@@ -14,12 +14,12 @@
     <conv:EnumEqualsToVisibilityConverter x:Key="EnumToVisibility" />
     <conv:InitialsConverter x:Key="Initials" />
 
-    <!-- ====================================================================== Metriche -->
+    <!-- ====================================================================== Metrics -->
     <CornerRadius x:Key="CardRadius">8</CornerRadius>
     <CornerRadius x:Key="ControlRadius">4</CornerRadius>
     <Thickness x:Key="CardPadding">16,14</Thickness>
 
-    <!-- ====================================================================== Superfici -->
+    <!-- ====================================================================== Surfaces -->
     <Style x:Key="Card" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
@@ -55,7 +55,7 @@
         <Setter Property="HorizontalAlignment" Value="Stretch" />
     </Style>
 
-    <!-- ====================================================================== Tipografia -->
+    <!-- ====================================================================== Typography -->
     <Style x:Key="PageTitle" TargetType="TextBlock">
         <Setter Property="FontSize" Value="24" />
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -110,8 +110,8 @@
         <Setter Property="Margin" Value="0,0,0,6" />
     </Style>
 
-    <!-- ====================================================================== Pulsanti -->
-    <!-- Pulsante icona discreto (toolbar, pannelli) -->
+    <!-- ====================================================================== Buttons -->
+    <!-- Subtle icon button (toolbars, panels) -->
     <Style x:Key="IconButton" TargetType="Button">
         <Setter Property="Width" Value="32" />
         <Setter Property="Height" Value="32" />
@@ -167,7 +167,7 @@
         </Setter>
     </Style>
 
-    <!-- Selettore a discesa (cartelle, conteggio domini) con aspetto da ComboBox -->
+    <!-- Drop-down selector (folders, domain count) styled like a ComboBox -->
     <Style x:Key="DropDownToggle" TargetType="ToggleButton">
         <Setter Property="MinHeight" Value="34" />
         <Setter Property="Padding" Value="11,0,10,0" />
@@ -202,7 +202,7 @@
         </Setter>
     </Style>
 
-    <!-- Pulsante "chip" (scorciatoie cartelle) -->
+    <!-- "Chip" button (folder shortcuts) -->
     <Style x:Key="ChipButton" TargetType="Button">
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Padding" Value="12,4" />
@@ -226,7 +226,7 @@
         </Setter>
     </Style>
 
-    <!-- Selettore a riquadri (formato esportazione) -->
+    <!-- Tile selector (export format) -->
     <Style x:Key="TileRadio" TargetType="RadioButton">
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Margin" Value="0,0,8,0" />
@@ -284,7 +284,7 @@
         </Setter>
     </Style>
 
-    <!-- Pillola informativa (dominio, contatori) -->
+    <!-- Info pill (domain, counters) -->
     <Style x:Key="Pill" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
         <Setter Property="CornerRadius" Value="10" />
@@ -293,7 +293,7 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
-    <!-- ====================================================================== Navigazione -->
+    <!-- ====================================================================== Navigation -->
     <Style x:Key="NavItem" TargetType="RadioButton">
         <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
         <Setter Property="Height" Value="40" />
@@ -324,7 +324,7 @@
         </Setter>
     </Style>
 
-    <!-- ====================================================================== Griglia risultati -->
+    <!-- ====================================================================== Results grid -->
     <Style x:Key="GridGripper" TargetType="Thumb">
         <Setter Property="Width" Value="9" />
         <Setter Property="Cursor" Value="SizeWE" />
@@ -467,7 +467,7 @@
         <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
     </Style>
 
-    <!-- ====================================================================== Barra di stato -->
+    <!-- ====================================================================== Status bar -->
     <Style x:Key="StatusItem" TargetType="StackPanel">
         <Setter Property="Orientation" Value="Horizontal" />
         <Setter Property="Margin" Value="0,0,18,0" />

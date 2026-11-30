@@ -18,7 +18,7 @@ public sealed class SearchSummary
 
 public sealed class SearchEngineOptions
 {
-    /// <summary>Invocato periodicamente durante la scansione (es. per eseguire richieste in coda sul thread COM).</summary>
+    /// <summary>Called periodically during the scan (e.g. to run queued requests on the COM thread).</summary>
     public Action? Heartbeat { get; init; }
     public int HeartbeatInterval { get; init; } = 50;
     public int PreviewLength { get; init; } = 200;
@@ -26,9 +26,9 @@ public sealed class SearchEngineOptions
 }
 
 /// <summary>
-/// Motore di ricerca indipendente da Outlook: applica i filtri nell'ordine più economico
-/// (data, oggetto, mittente, corpo), previene duplicati e isola gli errori sui singoli elementi.
-/// Viene eseguito in modo sincrono sul thread chiamante (il thread STA nel caso di Outlook).
+/// Outlook-independent search engine: applies the filters in the cheapest order
+/// (date, subject, sender, body), prevents duplicates and isolates errors on individual items.
+/// Runs synchronously on the calling thread (the STA thread in the Outlook case).
 /// </summary>
 public sealed class SearchEngine
 {
@@ -125,7 +125,7 @@ public sealed class SearchEngine
     {
         if (string.IsNullOrEmpty(row.EntryId)) return null;
 
-        // Solo messaggi di posta (IPM.Note e derivati: firmati, crittografati, ecc.).
+        // Mail messages only (IPM.Note and derived classes: signed, encrypted, etc.).
         if (!string.IsNullOrEmpty(row.MessageClass) &&
             !row.MessageClass.StartsWith("IPM.Note", StringComparison.OrdinalIgnoreCase))
             return null;
@@ -141,8 +141,8 @@ public sealed class SearchEngine
 
         if (!filter.MatchesSubject(row.Subject)) return null;
 
-        // Risoluzione indirizzo SMTP: proprietà SMTP del mittente, indirizzo SMTP diretto,
-        // quindi risoluzione tramite rubrica Exchange (con cache) e infine il mittente "per conto di".
+        // SMTP address resolution: the sender's SMTP property, the direct SMTP address,
+        // then lookup through the Exchange address book (cached) and finally the "on behalf of" sender.
         var address = SmtpAddress.SelectBest(row.SenderSmtpAddress,
             IsSmtpType(row.SenderAddressType) || !SmtpAddress.IsExchangeLegacyDn(row.SenderEmailAddress) ? row.SenderEmailAddress : null);
         if (address.Length == 0)
@@ -172,7 +172,7 @@ public sealed class SearchEngine
             }
             catch (Exception ex)
             {
-                // Il corpo non è leggibile: l'elemento non può essere verificato, viene escluso e conteggiato come errore.
+                // The body cannot be read: the item cannot be checked, so it is excluded and counted as an error.
                 progress.AddError();
                 options.Logger?.Warn("Impossibile leggere il corpo di un elemento", ex);
                 return null;

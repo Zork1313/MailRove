@@ -4,7 +4,7 @@ namespace MailRove.Infrastructure;
 
 public static class TextUtils
 {
-    /// <summary>Crea un'anteprima su una riga: spazi e ritorni a capo compressi, lunghezza massima limitata.</summary>
+    /// <summary>Creates a single-line preview: whitespace and line breaks collapsed, length capped.</summary>
     public static string MakePreview(string? text, int maxLength = 200)
     {
         if (string.IsNullOrEmpty(text)) return string.Empty;
@@ -29,7 +29,7 @@ public static class TextUtils
         return s;
     }
 
-    /// <summary>Divide un testo in blocchi di lunghezza massima senza spezzare le coppie surrogate.</summary>
+    /// <summary>Splits text into chunks of a maximum length without breaking surrogate pairs.</summary>
     public static IEnumerable<string> Chunk(string text, int chunkSize)
     {
         if (chunkSize < 2) throw new ArgumentOutOfRangeException(nameof(chunkSize));
@@ -43,7 +43,7 @@ public static class TextUtils
         }
     }
 
-    /// <summary>Rimuove i caratteri non ammessi in XML 1.0 (necessario per i file XLSX).</summary>
+    /// <summary>Removes characters not allowed in XML 1.0 (required for XLSX files).</summary>
     public static string RemoveInvalidXmlChars(string? text)
     {
         if (string.IsNullOrEmpty(text)) return string.Empty;

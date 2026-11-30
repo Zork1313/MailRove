@@ -10,9 +10,9 @@ using static MailRove.Outlook.OutlookConstants;
 namespace MailRove.Outlook;
 
 /// <summary>
-/// Accesso in sola lettura a Outlook classico tramite COM (late binding) e profilo MAPI già configurato.
-/// Tutti gli oggetti COM sono creati, usati e rilasciati sul thread STA dedicato.
-/// L'istanza di Outlook non viene mai chiusa: alla chiusura vengono solo rilasciati i riferimenti.
+/// Read-only access to classic Outlook through COM (late binding) and an already configured MAPI profile.
+/// All COM objects are created, used and released on the dedicated STA thread.
+/// The Outlook instance is never closed: on shutdown only the references are released.
 /// </summary>
 public sealed class OutlookService : IOutlookService, IBodyProvider
 {
@@ -29,7 +29,7 @@ public sealed class OutlookService : IOutlookService, IBodyProvider
 
     public bool IsConnected => Volatile.Read(ref _ns) is not null;
 
-    // ------------------------------------------------------------------ Connessione
+    // ------------------------------------------------------------------ Connection
 
     [DllImport("oleaut32.dll", PreserveSig = true)]
     private static extern int GetActiveObject(ref Guid rclsid, IntPtr pvReserved,
@@ -86,7 +86,7 @@ public sealed class OutlookService : IOutlookService, IBodyProvider
         try { version = app.Version as string; } catch { /* facoltativo */ }
         try { profile = ns.CurrentProfileName as string; } catch { /* facoltativo */ }
         try { mode = (int)ns.ExchangeConnectionMode; } catch { /* facoltativo */ }
-        // Verifica che la sessione MAPI sia utilizzabile (genera il logon implicito del profilo predefinito).
+        // Check that the MAPI session is usable (triggers the implicit logon of the default profile).
         dynamic stores = ns.Stores;
         try { _ = (int)stores.Count; } finally { ComScope.Release(stores); }
         return new OutlookConnectionInfo
@@ -126,7 +126,7 @@ public sealed class OutlookService : IOutlookService, IBodyProvider
             }
         }, ct);
 
-    // ------------------------------------------------------------------ Caselle e cartelle
+    // ------------------------------------------------------------------ Mailboxes and folders
 
     public Task<IReadOnlyList<MailboxInfo>> GetMailboxesAsync(CancellationToken cancellationToken = default) =>
         Invoke<IReadOnlyList<MailboxInfo>>(() =>
@@ -247,7 +247,7 @@ public sealed class OutlookService : IOutlookService, IBodyProvider
                     }
                     catch
                     {
-                        // cartella speciale non presente in questo archivio
+                        // special folder not present in this store
                     }
                 }
             }
@@ -301,7 +301,7 @@ public sealed class OutlookService : IOutlookService, IBodyProvider
                 child = children.Item(i);
                 dynamic c = child!;
                 int itemType = (int)c.DefaultItemType;
-                if (itemType != olMailItem) continue; // calendario, contatti, attività...
+                if (itemType != olMailItem) continue; // calendar, contacts, tasks...
                 FolderNode? childNode = BuildNode(child!, specials, depth + 1, false, ct);
                 if (childNode is not null) node.Children.Add(childNode);
             }
@@ -321,7 +321,7 @@ public sealed class OutlookService : IOutlookService, IBodyProvider
         return node;
     }
 
-    // ------------------------------------------------------------------ Ricerca
+    // ------------------------------------------------------------------ Search
 
     public Task<SearchSummary> SearchAsync(IReadOnlyList<FolderScanTarget> targets, MailFilter filter, bool deduplicateByMessageId,
         SearchProgress progress, CancellationToken cancellationToken) =>
@@ -333,14 +333,14 @@ public sealed class OutlookService : IOutlookService, IBodyProvider
             var summary = engine.Run(reader, targets, filter, deduplicateByMessageId, progress, new SearchEngineOptions
             {
                 Logger = _logger,
-                // Consente di servire le richieste di anteprima mentre la ricerca è in corso.
+                // Lets preview requests be served while the search is running.
                 Heartbeat = () => _sta.ProcessPending()
             }, cancellationToken);
             _logger.Info($"Ricerca terminata: analizzate={summary.Scanned} corrispondenti={summary.Matched} errori={summary.Errors} annullata={summary.Cancelled}");
             return summary;
         });
 
-    // ------------------------------------------------------------------ Lettura corpo e apertura
+    // ------------------------------------------------------------------ Body reading and opening
 
     public Task<string> GetBodyAsync(MailRecord record, CancellationToken cancellationToken = default)
     {
@@ -367,12 +367,12 @@ public sealed class OutlookService : IOutlookService, IBodyProvider
     {
         try
         {
-            // Rilascia i riferimenti COM sul thread proprietario. Outlook non viene chiuso.
+            // Release the COM references on the owning thread. Outlook is not closed.
             _sta.InvokeAsync(ResetConnection).Wait(TimeSpan.FromSeconds(5));
         }
         catch
         {
-            // ignorato in chiusura
+            // ignored during shutdown
         }
         _sta.Dispose();
     }

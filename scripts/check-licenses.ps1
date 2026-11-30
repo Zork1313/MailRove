@@ -25,7 +25,7 @@ $assets = Get-Content $assetsPath -Raw | ConvertFrom-Json
 $packagesRoot = $assets.project.restore.packagesPath
 if (-not $packagesRoot) { $packagesRoot = Join-Path $env:USERPROFILE '.nuget\packages' }
 
-# Pacchetti effettivamente distribuiti (target win-x64 o net10.0-windows), esclusi i progetti locali.
+# Packages actually shipped (win-x64 or net10.0-windows targets), excluding local projects.
 $packages = @{}
 foreach ($target in $assets.targets.PSObject.Properties) {
     foreach ($lib in $target.Value.PSObject.Properties) {
@@ -52,7 +52,7 @@ $rows = foreach ($key in ($packages.Keys | Sort-Object)) {
     [pscustomobject]@{ Package = $name; Version = $version; License = $license; Url = $url; Authors = $authors; Copyright = $copyright }
 }
 
-# Licenze note per pacchetti Microsoft che dichiarano solo l'URL della licenza .NET (MIT).
+# Known licenses for Microsoft packages that only declare the .NET license URL (MIT).
 foreach ($r in $rows) {
     if ($r.License -like 'url:*' -and $r.License -match 'dotnet\.microsoft\.com/.*license|go\.microsoft\.com/fwlink/\?LinkId=329770|licenses\.nuget\.org/MIT') { $r.License = 'MIT' }
 }

@@ -43,7 +43,7 @@ public sealed class PresetService : IPresetService
 
     public void Save(IEnumerable<SearchPreset> presets) => _store.Save(new PresetFile { Presets = presets.ToList() });
 
-    /// <summary>Importa preset da file JSON. Gli ID vengono rigenerati per evitare collisioni.</summary>
+    /// <summary>Imports presets from a JSON file. IDs are regenerated to avoid collisions.</summary>
     public IReadOnlyList<SearchPreset> Import(string path)
     {
         PresetFile? file;
@@ -77,7 +77,7 @@ public sealed class PresetService : IPresetService
             if (p is null) continue;
             var preset = Sanitize(p);
             preset.Id = Guid.NewGuid();
-            // Valida i filtri: un preset con regex o domini non validi viene rifiutato.
+            // Validate the filters: a preset with invalid regexes or domains is rejected.
             try
             {
                 MailFilter.Compile(preset.Criteria, DateTime.Now);

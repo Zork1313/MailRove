@@ -32,8 +32,8 @@ public partial class SearchView : UserControl
         PreviewToggle.IsChecked = s.PreviewVisible;
         ApplyPreviewVisibility(s.PreviewVisible);
 
-        // All'avvio di una ricerca il pannello filtri si comprime per lasciare spazio ai risultati
-        // (il riepilogo dei filtri resta visibile nell'intestazione).
+        // When a search starts, the filter panel collapses to make room for the results
+        // (the filter summary stays visible in the header).
         Vm.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName == nameof(SearchViewModel.IsSearching) && Vm.IsSearching)
@@ -80,7 +80,7 @@ public partial class SearchView : UserControl
         if (Vm is not null && PreviewColumn.ActualWidth > 0) Vm.Settings.Current.PreviewWidth = PreviewColumn.ActualWidth;
     }
 
-    /// <summary>Ordinamento tipizzato (CustomSort) invece dell'ordinamento via reflection di WPF.</summary>
+    /// <summary>Typed sorting (CustomSort) instead of WPF's reflection-based sorting.</summary>
     private void OnSorting(object sender, DataGridSortingEventArgs e)
     {
         e.Handled = true;
@@ -98,7 +98,7 @@ public partial class SearchView : UserControl
 
     private void OnRowDoubleClick(object sender, MouseButtonEventArgs e)
     {
-        // Solo doppio clic su una riga (non sull'intestazione o sulla barra di scorrimento).
+        // Only a double-click on a row (not on the header or the scroll bar).
         var source = e.OriginalSource as DependencyObject;
         while (source is not null and not DataGridRow)
             source = source is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(source) : LogicalTreeHelper.GetParent(source);

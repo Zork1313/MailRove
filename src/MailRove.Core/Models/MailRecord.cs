@@ -3,8 +3,8 @@ using System.ComponentModel;
 namespace MailRove.Models;
 
 /// <summary>
-/// Email trovata dalla ricerca. Contiene solo metadati e un'anteprima del corpo:
-/// il corpo completo viene letto su richiesta (anteprima/esportazione) e non viene mai salvato su disco.
+/// Email found by a search. It holds only metadata and a body preview:
+/// the full body is read on demand (preview/export) and is never written to disk.
 /// </summary>
 public sealed class MailRecord : INotifyPropertyChanged
 {
@@ -31,7 +31,7 @@ public sealed class MailRecord : INotifyPropertyChanged
         }
     }
 
-    /// <summary>Chiave univoca (store + EntryID) usata per prevenire duplicati.</summary>
+    /// <summary>Unique key (store + EntryID) used to prevent duplicates.</summary>
     public string Key => StoreId + "|" + EntryId;
 
     public event PropertyChangedEventHandler? PropertyChanged;

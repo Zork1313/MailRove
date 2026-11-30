@@ -39,7 +39,7 @@ public sealed class ConfigurationTests : IDisposable
         Assert.Equal(LogicalOperator.Or, c.Subject.Operator);
         Assert.Equal(TextMatchMode.Regex, c.Subject.Conditions[0].Mode);
         Assert.Equal(new DateTime(2026, 6, 30), c.Date.To);
-        Assert.Equal(FolderSelection.DefaultExclusions.Count, c.Folders.ExcludedSpecialFolders.Count); // nessuna duplicazione
+        Assert.Equal(FolderSelection.DefaultExclusions.Count, c.Folders.ExcludedSpecialFolders.Count); // no duplicates
     }
 
     [Fact]

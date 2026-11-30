@@ -3,12 +3,12 @@ using MailRove.Models;
 namespace MailRove.Filtering;
 
 /// <summary>
-/// Calcola l'elenco delle cartelle da analizzare a partire dall'albero e dalla selezione dell'utente.
-/// Regole:
-///  - una cartella selezionata esplicitamente è sempre inclusa;
-///  - nella discesa ricorsiva (sottocartelle o "tutte le cartelle") le cartelle speciali escluse
-///    vengono saltate insieme al loro sottoalbero;
-///  - ogni cartella compare una sola volta.
+/// Computes the list of folders to scan from the folder tree and the user's selection.
+/// Rules:
+///  - an explicitly selected folder is always included;
+///  - during recursive descent (subfolders or "all folders") excluded special folders
+///    are skipped together with their subtree;
+///  - each folder appears only once.
 /// </summary>
 public static class FolderSelectionResolver
 {
@@ -62,7 +62,7 @@ public static class FolderSelectionResolver
         {
             if (!index.TryGetValue(sel.StoreId + "|" + sel.EntryId, out var node) &&
                 !byPath.TryGetValue(sel.Path ?? string.Empty, out node))
-                continue; // cartella non più presente
+                continue; // folder no longer exists
 
             Add(node);
             if (selection.IncludeSubfolders) Descend(node);

@@ -1,8 +1,8 @@
 namespace MailRove.Export;
 
 /// <summary>
-/// Protezione dalla "formula injection" (CSV/Excel injection): i valori provenienti dalle email che iniziano con
-/// caratteri interpretati come formula vengono neutralizzati.
+/// Protection against formula injection (CSV/Excel injection): values coming from emails that start with
+/// characters interpreted as a formula are neutralized.
 /// </summary>
 public static class FormulaGuard
 {
@@ -11,12 +11,12 @@ public static class FormulaGuard
     public static bool IsDangerous(string? value)
     {
         if (string.IsNullOrEmpty(value)) return false;
-        // Excel ignora gli spazi iniziali prima di valutare una formula.
+        // Excel ignores leading spaces before evaluating a formula.
         var trimmed = value.TrimStart(' ');
         return trimmed.Length > 0 && Array.IndexOf(DangerousLeadingChars, trimmed[0]) >= 0;
     }
 
-    /// <summary>Per i CSV: antepone un apice singolo, che forza l'interpretazione come testo.</summary>
+    /// <summary>For CSV: prepends a single quote, which forces the value to be read as text.</summary>
     public static string NeutralizeForCsv(string? value)
     {
         if (string.IsNullOrEmpty(value)) return value ?? string.Empty;

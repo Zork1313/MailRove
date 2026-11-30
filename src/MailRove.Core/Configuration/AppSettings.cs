@@ -5,13 +5,13 @@ namespace MailRove.Configuration;
 
 public enum AppTheme { Dark, Light, System }
 
-/// <summary>Preferenze dell'interfaccia e ultima configurazione usata. Nessun contenuto di email viene salvato.</summary>
+/// <summary>UI preferences and the last configuration used. No email content is ever stored.</summary>
 public sealed class AppSettings
 {
     public int SchemaVersion { get; set; } = 1;
     public AppTheme Theme { get; set; } = AppTheme.Dark;
 
-    /// <summary>Lingua dell'interfaccia: "auto" (lingua di Windows) oppure en, it, fr, de, es.</summary>
+    /// <summary>UI language: "auto" (Windows language) or en, it, fr, de, es.</summary>
     public string Language { get; set; } = "auto";
 
     public WindowPlacement Window { get; set; } = new();
@@ -48,7 +48,7 @@ public sealed class ExportSettings
     public string? LastDirectory { get; set; }
 }
 
-/// <summary>Filtro salvato.</summary>
+/// <summary>Saved filter.</summary>
 public sealed class SearchPreset
 {
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -58,7 +58,7 @@ public sealed class SearchPreset
     public DateTime ModifiedAt { get; set; } = DateTime.Now;
 }
 
-/// <summary>Formato del file di import/export dei preset.</summary>
+/// <summary>File format used to import/export presets.</summary>
 public sealed class PresetFile
 {
     public string Format { get; set; } = "MailRove.Presets";

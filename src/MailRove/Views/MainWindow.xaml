@@ -33,10 +33,10 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <!-- ================================================= Barra laterale -->
+            <!-- ================================================= Sidebar -->
             <Border x:Name="Sidebar" Grid.Column="0" Padding="10,0,10,12" Width="232">
                 <DockPanel LastChildFill="False">
-                    <!-- Marchio -->
+                    <!-- Brand -->
                     <Grid DockPanel.Dock="Top" Margin="2,4,0,18">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
@@ -86,7 +86,7 @@
                 </DockPanel>
             </Border>
 
-            <!-- ================================================= Contenuto -->
+            <!-- ================================================= Content -->
             <Border Grid.Column="1" Background="{DynamicResource LayerFillColorDefaultBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1,1,0,0" CornerRadius="10,0,0,0">
                 <Grid>

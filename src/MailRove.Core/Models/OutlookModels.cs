@@ -13,7 +13,7 @@ public enum MailboxKind
     Other
 }
 
-/// <summary>Casella di posta (store) disponibile nel profilo Outlook.</summary>
+/// <summary>Mailbox (store) available in the Outlook profile.</summary>
 public sealed class MailboxInfo
 {
     public required string Id { get; init; }
@@ -44,7 +44,7 @@ public enum SpecialFolderKind
     Archive
 }
 
-/// <summary>Cartella di posta nel albero di una casella.</summary>
+/// <summary>Mail folder in a mailbox's folder tree.</summary>
 public sealed class FolderNode
 {
     public required string EntryId { get; init; }
@@ -57,7 +57,7 @@ public sealed class FolderNode
     public string Key => StoreId + "|" + EntryId;
 }
 
-/// <summary>Cartella effettivamente analizzata durante una ricerca.</summary>
+/// <summary>Folder actually scanned during a search.</summary>
 public sealed record FolderScanTarget(string EntryId, string StoreId, string Path)
 {
     public string Key => StoreId + "|" + EntryId;

@@ -43,7 +43,7 @@ public sealed class TextCondition
     }
 }
 
-/// <summary>Gruppo di condizioni su un campo testuale (oggetto o corpo), combinate in AND oppure OR.</summary>
+/// <summary>Group of conditions on a text field (subject or body), combined with AND or OR.</summary>
 public sealed class TextFilterGroup
 {
     public LogicalOperator Operator { get; set; } = LogicalOperator.And;
@@ -51,8 +51,8 @@ public sealed class TextFilterGroup
 }
 
 /// <summary>
-/// Filtro mittente. <see cref="Include"/> e <see cref="Exclude"/> accettano domini (es. "example.com")
-/// oppure indirizzi completi (es. "mario@example.com"). Le voci incluse sono combinate in OR.
+/// Sender filter. <see cref="Include"/> and <see cref="Exclude"/> accept domains (e.g. "example.com")
+/// or full addresses (e.g. "mario@example.com"). Included entries are combined with OR.
 /// </summary>
 public sealed class SenderFilter
 {
@@ -97,7 +97,7 @@ public sealed class FolderSelection
     };
 }
 
-/// <summary>Configurazione completa di una ricerca. I gruppi mittente, oggetto, corpo e data sono combinati in AND.</summary>
+/// <summary>Complete search configuration. The sender, subject, body and date groups are combined with AND.</summary>
 public sealed class SearchCriteria
 {
     public SenderFilter Sender { get; set; } = new();
@@ -106,6 +106,6 @@ public sealed class SearchCriteria
     public DateFilter Date { get; set; } = new();
     public FolderSelection Folders { get; set; } = new();
 
-    /// <summary>Scarta le copie dello stesso messaggio (stesso Internet Message-ID) presenti in più cartelle.</summary>
+    /// <summary>Discards copies of the same message (same Internet Message-ID) found in several folders.</summary>
     public bool DeduplicateByMessageId { get; set; } = true;
 }

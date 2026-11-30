@@ -15,7 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Traduzioni: un file JSON per lingua (en, it, fr, de, es). -->
+    <!-- Translations: one JSON file per language (en, it, fr, de, es). -->
     <EmbeddedResource Include="Localization\Strings\*.json" LogicalName="MailRove.Strings.%(Filename).json" />
   </ItemGroup>
 

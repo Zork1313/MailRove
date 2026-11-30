@@ -7,8 +7,8 @@ using MailRove.Filtering;
 namespace MailRove.App.Controls;
 
 /// <summary>
-/// Inserimento di domini/indirizzi come tag rimovibili. Accetta valori separati da virgola, punto e virgola,
-/// spazi o ritorni a capo (anche incollati) e li normalizza (minuscolo, senza "@" iniziale).
+/// Entry of domains/addresses as removable tags. Accepts values separated by commas, semicolons,
+/// spaces or line breaks (pasted too) and normalizes them (lowercase, no leading "@").
 /// </summary>
 public partial class SenderTagInput : UserControl
 {
@@ -88,7 +88,7 @@ public partial class SenderTagInput : UserControl
     private void OnPaste(object sender, DataObjectPastingEventArgs e)
     {
         if (e.DataObject.GetData(DataFormats.UnicodeText) is not string pasted) return;
-        if (SenderTokenParser.Split(pasted).Count <= 1 && !pasted.Contains('\n')) return; // incolla normale
+        if (SenderTokenParser.Split(pasted).Count <= 1 && !pasted.Contains('\n')) return; // regular paste
         e.CancelCommand();
         Commit(Input.Text + " " + pasted);
     }

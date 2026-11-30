@@ -7,8 +7,8 @@ using MailRove.Services;
 namespace MailRove.App.Services;
 
 /// <summary>
-/// Sorgente con dati interamente sintetici (avvio con --demo). Serve a verificare interfaccia, filtri ed esportazioni
-/// senza Outlook e senza accedere a posta reale. Usa lo stesso <see cref="SearchEngine"/> della modalità normale.
+/// Source with fully synthetic data (started with --demo). Used to check the UI, filters and exports
+/// without Outlook and without touching real mail. Uses the same <see cref="SearchEngine"/> as normal mode.
 /// </summary>
 public sealed class DemoOutlookService : IOutlookService, IBodyProvider, IMailStoreReader
 {
@@ -92,7 +92,7 @@ public sealed class DemoOutlookService : IOutlookService, IBodyProvider, IMailSt
     {
         foreach (var r in _rows.Where(r => r.FolderPath == folder.Path))
         {
-            Thread.SpinWait(2000); // simula la latenza di lettura
+            Thread.SpinWait(2000); // simulate read latency
             yield return r;
         }
     }

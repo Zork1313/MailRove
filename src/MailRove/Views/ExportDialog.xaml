@@ -19,7 +19,7 @@
     <DockPanel>
         <ui:TitleBar DockPanel.Dock="Top" Title="{l:Tr Export.Title}" ShowMinimize="False" ShowMaximize="False" />
 
-        <!-- Piè di pagina con i pulsanti -->
+        <!-- Footer with the buttons -->
         <Border DockPanel.Dock="Bottom" Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
                 BorderThickness="0,1,0,0" Padding="24,16">
             <Grid>

@@ -1,6 +1,6 @@
 namespace MailRove.Outlook;
 
-/// <summary>Costanti del modello a oggetti di Outlook (late binding, nessun PIA).</summary>
+/// <summary>Outlook object model constants (late binding, no PIA).</summary>
 internal static class OutlookConstants
 {
     // OlDefaultFolders
@@ -38,7 +38,7 @@ internal static class OutlookConstants
     public const int olOutlookContactAddressEntry = 10;
     public const int olSmtpAddressEntry = 30;
 
-    // Proprietà MAPI (stringhe Unicode)
+    // MAPI properties (Unicode strings)
     private const string PropTag = "http://schemas.microsoft.com/mapi/proptag/";
     public const string PR_SENDER_NAME = PropTag + "0x0C1A001F";
     public const string PR_SENDER_ADDRTYPE = PropTag + "0x0C1E001F";

@@ -11,9 +11,9 @@ public interface IAppLogger
 }
 
 /// <summary>
-/// Log diagnostico su file locale. Per scelta progettuale registra solo messaggi tecnici e tipo/codice delle eccezioni:
-/// i chiamanti non devono mai passare corpo, oggetto o indirizzi delle email.
-/// I file più vecchi di 14 giorni vengono eliminati.
+/// Diagnostic log in a local file. By design it records only technical messages and exception types/codes:
+/// callers must never pass email bodies, subjects or addresses.
+/// Files older than 14 days are deleted.
 /// </summary>
 public sealed class FileLogger : IAppLogger
 {
@@ -31,7 +31,7 @@ public sealed class FileLogger : IAppLogger
         }
         catch
         {
-            // Il logging non deve mai bloccare l'applicazione.
+            // Logging must never break the application.
         }
     }
 
@@ -47,7 +47,7 @@ public sealed class FileLogger : IAppLogger
             sb.Append(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff")).Append(" [").Append(level).Append("] ").Append(message);
             if (ex is not null)
             {
-                // Solo tipo e codice HRESULT: i messaggi COM possono includere nomi di cartelle o altri dati.
+                // Type and HRESULT only: COM messages may include folder names or other data.
                 sb.Append(" | ").Append(ex.GetType().Name).Append(" HRESULT=0x").Append(ex.HResult.ToString("X8"));
                 if (ex is not COMException && ex.TargetSite is not null)
                     sb.Append(" at ").Append(ex.TargetSite.DeclaringType?.Name).Append('.').Append(ex.TargetSite.Name);
@@ -58,7 +58,7 @@ public sealed class FileLogger : IAppLogger
         }
         catch
         {
-            // ignorato
+            // ignored
         }
     }
 }

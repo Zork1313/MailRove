@@ -10,7 +10,7 @@
     <ApplicationIcon>Resources\app.ico</ApplicationIcon>
     <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
-    <!-- WPF non supporta il trimming. -->
+    <!-- WPF does not support trimming. -->
     <PublishTrimmed>false</PublishTrimmed>
   </PropertyGroup>
 

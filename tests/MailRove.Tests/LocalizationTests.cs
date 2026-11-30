@@ -20,8 +20,8 @@ public class LocalizationTests
         var english = Localizer.GetAll("en").Keys.ToHashSet();
         var other = Localizer.GetAll(language).Keys.ToHashSet();
         Assert.NotEmpty(english);
-        Assert.Empty(english.Except(other));   // traduzioni mancanti
-        Assert.Empty(other.Except(english));   // chiavi orfane
+        Assert.Empty(english.Except(other));   // missing translations
+        Assert.Empty(other.Except(english));   // orphan keys
     }
 
     [Theory]
@@ -33,7 +33,7 @@ public class LocalizationTests
         {
             Assert.False(string.IsNullOrWhiteSpace(value), $"{language}: {key} is empty");
             Assert.Equal(Placeholders(english[key]), Placeholders(value));
-            // Il formato deve essere valido per string.Format.
+            // The format must be valid for string.Format.
             var args = Enumerable.Repeat<object?>(1, 8).ToArray();
             _ = string.Format(CultureInfo.InvariantCulture, value, args);
         }

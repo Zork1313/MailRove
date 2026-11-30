@@ -1,8 +1,8 @@
 namespace MailRove.Filtering;
 
 /// <summary>
-/// Filtro compilato a partire da <see cref="SearchCriteria"/>. I gruppi (mittente, oggetto, corpo, data)
-/// sono combinati in AND. Va compilato prima della ricerca per validare regex e domini.
+/// Filter compiled from <see cref="SearchCriteria"/>. The groups (sender, subject, body, date)
+/// are combined with AND. Compile it before searching to validate regexes and domains.
 /// </summary>
 public sealed class MailFilter
 {
@@ -19,7 +19,7 @@ public sealed class MailFilter
     public TextGroupMatcher Body { get; }
     public DateRange Range { get; }
 
-    /// <summary>True se è necessario leggere il corpo delle email per valutare il filtro.</summary>
+    /// <summary>True if the email body must be read to evaluate the filter.</summary>
     public bool RequiresBody => !Body.IsEmpty;
 
     public int RegexTimeouts => Subject.RegexTimeouts + Body.RegexTimeouts;
@@ -39,7 +39,7 @@ public sealed class MailFilter
     public bool MatchesSubject(string? subject) => Subject.Matches(subject);
     public bool MatchesBody(string? body) => Body.Matches(body);
 
-    /// <summary>Valutazione completa (usata nei test e quando tutti i dati sono già disponibili).</summary>
+    /// <summary>Full evaluation (used by tests and when all data is already available).</summary>
     public bool Matches(DateTime received, string address, string domain, string? subject, string? body) =>
         MatchesDate(received) && MatchesSender(address, domain) && MatchesSubject(subject) && (!RequiresBody || MatchesBody(body));
 }

@@ -24,7 +24,7 @@ public enum ConnectionState { Disconnected, Connecting, Connected, Error }
 
 public sealed record DomainCountItem(string Domain, int Count);
 
-/// <summary>Pagina principale: casella, cartelle, filtri, risultati, anteprima ed esportazione.</summary>
+/// <summary>Main page: mailbox, folders, filters, results, preview and export.</summary>
 public partial class SearchViewModel : ObservableObject
 {
     private readonly IOutlookService _outlook;
@@ -76,7 +76,7 @@ public partial class SearchViewModel : ObservableObject
     public FilterEditorViewModel Filters { get; } = new();
     public FolderPickerViewModel Folders { get; } = new();
 
-    // ------------------------------------------------------------------ Stato connessione
+    // ------------------------------------------------------------------ Connection state
 
     public ObservableCollection<MailboxInfo> Mailboxes { get; } = new();
 
@@ -100,7 +100,7 @@ public partial class SearchViewModel : ObservableObject
         RaiseEmptyState();
     }
 
-    // ------------------------------------------------------------------ Risultati
+    // ------------------------------------------------------------------ Results
 
     public ObservableCollection<MailRecord> Results { get; } = new();
     public ListCollectionView ResultsView { get; }
@@ -114,13 +114,13 @@ public partial class SearchViewModel : ObservableObject
 
     public IReadOnlyList<MailRecord> SelectedRecords { get; private set; } = Array.Empty<MailRecord>();
 
-    // ------------------------------------------------------------------ Anteprima
+    // ------------------------------------------------------------------ Preview
 
     [ObservableProperty] private string _previewBody = string.Empty;
     [ObservableProperty] private bool _isPreviewLoading;
     [ObservableProperty] private string? _previewError;
 
-    // ------------------------------------------------------------------ Barra di stato
+    // ------------------------------------------------------------------ Status bar
 
     [ObservableProperty] private long _scannedCount;
     [ObservableProperty] private long _matchedCount;
@@ -144,7 +144,7 @@ public partial class SearchViewModel : ObservableObject
 
     public bool IsBusy => IsSearching || IsExporting;
 
-    // ------------------------------------------------------------------ Stato vuoto della tabella
+    // ------------------------------------------------------------------ Empty grid state
 
     [ObservableProperty] private bool _hasSearched;
 
@@ -162,7 +162,7 @@ public partial class SearchViewModel : ObservableObject
             : HasSearched ? "Empty.NoMatches.Message"
             : "Empty.Ready.Message");
 
-    /// <summary>Testo dello stato di connessione (derivato dallo stato, quindi sempre nella lingua corrente).</summary>
+    /// <summary>Connection status text (derived from the state, so always in the current language).</summary>
     public string ConnectionText => Localizer.T("Connection.State." + ConnectionState);
 
     public string SelectedCountText => Localizer.T("Results.SelectedCount", SelectedCount);
@@ -193,7 +193,7 @@ public partial class SearchViewModel : ObservableObject
     partial void OnHasSearchedChanged(bool value) => RaiseEmptyState();
     partial void OnHasResultsChanged(bool value) => RaiseEmptyState();
 
-    // ------------------------------------------------------------------ Connessione e caselle
+    // ------------------------------------------------------------------ Connection and mailboxes
 
     [RelayCommand]
     public async Task ConnectAsync()
@@ -352,7 +352,7 @@ public partial class SearchViewModel : ObservableObject
         SelectedMailbox = Mailboxes.FirstOrDefault();
     }
 
-    // ------------------------------------------------------------------ Ricerca
+    // ------------------------------------------------------------------ Search
 
     public SearchCriteria CaptureCriteria() => Filters.ToCriteria(Folders.ToSelection(SelectedMailbox?.Id));
 
@@ -517,7 +517,7 @@ public partial class SearchViewModel : ObservableObject
         StatusText = Localizer.T(IsSearching ? "Status.CancellingSearch" : "Status.CancellingExport");
     }
 
-    // ------------------------------------------------------------------ Filtro rapido e selezione
+    // ------------------------------------------------------------------ Quick filter and selection
 
     partial void OnQuickFilterChanged(string value)
     {
@@ -553,7 +553,7 @@ public partial class SearchViewModel : ObservableObject
         HasResults = Results.Count > 0;
     }
 
-    /// <summary>Chiamato dalla vista quando cambia la selezione della griglia.</summary>
+    /// <summary>Called by the view when the grid selection changes.</summary>
     public void SetSelection(IReadOnlyList<MailRecord> records)
     {
         SelectedRecords = records;
@@ -591,7 +591,7 @@ public partial class SearchViewModel : ObservableObject
         }
         catch (OperationCanceledException)
         {
-            // selezione cambiata
+            // selection changed
         }
         catch (Exception ex)
         {
@@ -606,7 +606,7 @@ public partial class SearchViewModel : ObservableObject
         }
     }
 
-    // ------------------------------------------------------------------ Azioni sui risultati
+    // ------------------------------------------------------------------ Result actions
 
     private IReadOnlyList<MailRecord> SelectionOrCurrent() =>
         SelectedRecords.Count > 0 ? SelectedRecords : SelectedRecord is { } r ? new[] { r } : Array.Empty<MailRecord>();
@@ -693,7 +693,7 @@ public partial class SearchViewModel : ObservableObject
         return rows;
     }
 
-    // ------------------------------------------------------------------ Esportazione
+    // ------------------------------------------------------------------ Export
 
     private bool CanExport() => !IsBusy && Results.Count > 0;
 
@@ -773,7 +773,7 @@ public partial class SearchViewModel : ObservableObject
         Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{LastExportPath}\"") { UseShellExecute = true });
     }
 
-    // ------------------------------------------------------------------ Utilità
+    // ------------------------------------------------------------------ Helpers
 
     private void SetStatus(string text, bool isError = false)
     {

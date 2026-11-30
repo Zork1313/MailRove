@@ -3,8 +3,8 @@ using System.Text.RegularExpressions;
 namespace MailRove.Filtering;
 
 /// <summary>
-/// Versione compilata di un <see cref="TextFilterGroup"/>. Il confronto è case-insensitive.
-/// Le espressioni regolari hanno un timeout per proteggere da pattern patologici su contenuti non attendibili.
+/// Compiled version of a <see cref="TextFilterGroup"/>. Matching is case-insensitive.
+/// Regular expressions have a timeout to guard against pathological patterns on untrusted content.
 /// </summary>
 public sealed class TextGroupMatcher
 {
@@ -20,10 +20,10 @@ public sealed class TextGroupMatcher
         _operator = op;
     }
 
-    /// <summary>True se il gruppo non contiene condizioni effettive (tutto corrisponde).</summary>
+    /// <summary>True if the group has no effective conditions (everything matches).</summary>
     public bool IsEmpty => _predicates.Length == 0;
 
-    /// <summary>Numero di valutazioni regex interrotte per timeout (considerate non corrispondenti).</summary>
+    /// <summary>Number of regex evaluations aborted by timeout (treated as non-matching).</summary>
     public int RegexTimeouts => Volatile.Read(ref _regexTimeouts);
 
     public static TextGroupMatcher Compile(TextFilterGroup? group, string fieldName)

@@ -5,7 +5,7 @@ using MailRove.Localization;
 
 namespace MailRove.App.Infrastructure;
 
-/// <summary>Sorgente di binding per le stringhe tradotte: si aggiorna quando cambia la lingua.</summary>
+/// <summary>Binding source for translated strings; it updates when the language changes.</summary>
 public sealed class LocalizationSource : INotifyPropertyChanged
 {
     public static LocalizationSource Instance { get; } = new();
@@ -19,7 +19,7 @@ public sealed class LocalizationSource : INotifyPropertyChanged
 }
 
 /// <summary>
-/// Testo tradotto in XAML: <c>Text="{l:Tr Search.Title}"</c>. Il valore si aggiorna al cambio di lingua.
+/// Translated text in XAML: <c>Text="{l:Tr Search.Title}"</c>. The value updates when the language changes.
 /// </summary>
 [MarkupExtensionReturnType(typeof(object))]
 public sealed class TrExtension : MarkupExtension
@@ -35,7 +35,7 @@ public sealed class TrExtension : MarkupExtension
         new Binding($"[{Key}]") { Source = LocalizationSource.Instance, Mode = BindingMode.OneWay }.ProvideValue(serviceProvider);
 }
 
-/// <summary>Base per i ViewModel con testi calcolati: notifica tutte le proprietà al cambio di lingua.</summary>
+/// <summary>Base class for view models with computed texts: raises change notifications for all properties when the language changes.</summary>
 public static class LanguageNotifier
 {
     public static void Subscribe(Action refresh) => Localizer.LanguageChanged += (_, _) => refresh();

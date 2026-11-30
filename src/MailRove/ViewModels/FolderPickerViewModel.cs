@@ -66,7 +66,7 @@ public partial class ExclusionOption : ObservableObject
     [ObservableProperty] private bool _isExcluded;
 }
 
-/// <summary>Selezione delle cartelle della casella corrente.</summary>
+/// <summary>Folder selection for the current mailbox.</summary>
 public partial class FolderPickerViewModel : ObservableObject
 {
     private bool _suspendSummary;

@@ -1,6 +1,6 @@
 <Project>
   <ItemGroup>
-    <!-- Applicazione -->
+    <!-- Application -->
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageVersion Include="WPF-UI" Version="4.3.0" />
     <PackageVersion Include="ClosedXML" Version="0.105.1" />

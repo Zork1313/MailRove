@@ -26,7 +26,7 @@ public partial class MainWindow : FluentWindow
         {
             if (e.PropertyName == nameof(MainViewModel.SidebarCollapsed)) ApplySidebar();
         };
-        // Nessuna connessione automatica: Outlook viene contattato solo quando l'utente preme "Connetti".
+        // No automatic connection: Outlook is contacted only when the user clicks "Connect".
         if (App.DemoMode) Loaded += async (_, _) => await vm.Search.ConnectAsync();
     }
 
@@ -51,7 +51,7 @@ public partial class MainWindow : FluentWindow
         }
         if (!double.IsNaN(p.Left) && !double.IsNaN(p.Top))
         {
-            // Ripristina solo se la posizione è visibile sullo schermo virtuale.
+            // Restore only if the position is visible on the virtual screen.
             var visible = p.Left >= SystemParameters.VirtualScreenLeft - 50
                           && p.Top >= SystemParameters.VirtualScreenTop - 50
                           && p.Left + 200 <= SystemParameters.VirtualScreenLeft + SystemParameters.VirtualScreenWidth

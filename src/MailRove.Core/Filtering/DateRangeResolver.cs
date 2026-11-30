@@ -1,6 +1,6 @@
 namespace MailRove.Filtering;
 
-/// <summary>Intervallo temporale risolto: inizio incluso, fine esclusa. Null = non limitato.</summary>
+/// <summary>Resolved time range: start inclusive, end exclusive. Null = unbounded.</summary>
 public readonly record struct DateRange(DateTime? Start, DateTime? EndExclusive)
 {
     public bool Contains(DateTime value) =>
@@ -12,9 +12,9 @@ public readonly record struct DateRange(DateTime? Start, DateTime? EndExclusive)
 public static class DateRangeResolver
 {
     /// <summary>
-    /// Converte il filtro data in un intervallo concreto (ora locale).
-    /// "Ultimi N giorni" è un intervallo mobile: da (ora - N giorni) a oggi.
-    /// "Intervallo personalizzato" include interamente i giorni Da e A.
+    /// Converts the date filter into a concrete range (local time).
+    /// "Last N days" is a rolling range: from (now - N days) to today.
+    /// "Custom range" fully includes the From and To days.
     /// </summary>
     public static DateRange Resolve(DateFilter filter, DateTime now)
     {

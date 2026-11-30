@@ -4,7 +4,7 @@ using MailRove.Models;
 
 namespace MailRove.App.Infrastructure;
 
-/// <summary>Ordinamento tipizzato (senza reflection) per la griglia virtualizzata.</summary>
+/// <summary>Typed sorting (no reflection) for the virtualized grid.</summary>
 public sealed class MailRecordComparer : IComparer, IComparer<MailRecord>
 {
     private readonly Comparison<MailRecord> _comparison;
@@ -24,7 +24,7 @@ public sealed class MailRecordComparer : IComparer, IComparer<MailRecord>
             nameof(MailRecord.FolderPath) => (a, b) => Text(a.FolderPath, b.FolderPath),
             _ => (a, b) => a.ReceivedTime.CompareTo(b.ReceivedTime)
         };
-        // A parità, ordine stabile per data decrescente.
+        // On ties, keep a stable order by date, newest first.
         _comparison = direction == ListSortDirection.Ascending
             ? (a, b) => Tie(baseComparison(a, b), a, b)
             : (a, b) => Tie(-baseComparison(a, b), a, b);

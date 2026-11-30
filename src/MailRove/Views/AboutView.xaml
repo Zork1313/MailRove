@@ -16,7 +16,7 @@
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="24,18,24,24" MaxWidth="960" HorizontalAlignment="Left">
-            <!-- Intestazione -->
+            <!-- Header -->
             <Border Style="{StaticResource Card}" Padding="24,22" Margin="0,0,0,16">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -55,7 +55,7 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Limitazioni -->
+                <!-- Limitations -->
                 <Border Style="{StaticResource Card}" Margin="8,0,8,16" Padding="20,18">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,14">

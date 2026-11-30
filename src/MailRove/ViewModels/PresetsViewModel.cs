@@ -36,7 +36,7 @@ public sealed class PresetItem : ObservableObject
     }
 }
 
-/// <summary>Gestione dei filtri salvati (preset).</summary>
+/// <summary>Management of saved filters (presets).</summary>
 public partial class PresetsViewModel : ObservableObject
 {
     private readonly IPresetService _presets;

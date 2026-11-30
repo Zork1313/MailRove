@@ -2,15 +2,15 @@ using System.Globalization;
 
 namespace MailRove.Filtering;
 
-/// <summary>Normalizzazione e validazione di indirizzi SMTP e domini.</summary>
+/// <summary>Normalization and validation of SMTP addresses and domains.</summary>
 public static class SmtpAddress
 {
     private static readonly IdnMapping Idn = new();
 
     /// <summary>
-    /// Normalizza un indirizzo SMTP: rimuove spazi, prefissi "SMTP:"/"mailto:", parentesi angolari e
-    /// converte in minuscolo. Restituisce stringa vuota se il valore non è un indirizzo SMTP valido
-    /// (ad esempio un indirizzo interno Exchange "/o=...").
+    /// Normalizes an SMTP address: removes spaces, "SMTP:"/"mailto:" prefixes and angle brackets, and
+    /// converts it to lowercase. Returns an empty string if the value is not a valid SMTP address
+    /// (for example an internal Exchange address "/o=...").
     /// </summary>
     public static string Normalize(string? raw)
     {
@@ -40,7 +40,7 @@ public static class SmtpAddress
 
     public static bool IsSmtp(string? raw) => Normalize(raw).Length > 0;
 
-    /// <summary>Restituisce il dominio (minuscolo) di un indirizzo, oppure stringa vuota.</summary>
+    /// <summary>Returns the (lowercase) domain of an address, or an empty string.</summary>
     public static string GetDomain(string? address)
     {
         var n = Normalize(address);
@@ -48,11 +48,11 @@ public static class SmtpAddress
         return n[(n.LastIndexOf('@') + 1)..];
     }
 
-    /// <summary>True se il valore è un indirizzo interno Exchange (legacy DN / X.500).</summary>
+    /// <summary>True if the value is an internal Exchange address (legacy DN / X.500).</summary>
     public static bool IsExchangeLegacyDn(string? value) =>
         !string.IsNullOrEmpty(value) && value.TrimStart().StartsWith("/o=", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Restituisce il primo candidato che è un indirizzo SMTP valido, già normalizzato.</summary>
+    /// <summary>Returns the first candidate that is a valid SMTP address, already normalized.</summary>
     public static string SelectBest(params string?[] candidates)
     {
         foreach (var c in candidates)
@@ -64,8 +64,8 @@ public static class SmtpAddress
     }
 
     /// <summary>
-    /// Normalizza un dominio: rimuove "@" iniziale e "." finale, converte in minuscolo e in forma ASCII (IDN).
-    /// Restituisce stringa vuota se non valido.
+    /// Normalizes a domain: removes a leading "@" and a trailing ".", converts to lowercase and to ASCII form (IDN).
+    /// Returns an empty string if it is not valid.
     /// </summary>
     public static string NormalizeDomain(string? raw)
     {
@@ -86,8 +86,8 @@ public static class SmtpAddress
     }
 
     /// <summary>
-    /// Verifica se <paramref name="senderDomain"/> corrisponde al dominio filtro: corrispondenza esatta
-    /// case-insensitive oppure, se richiesto, sottodominio (es. "mail.example.com" per "example.com").
+    /// Checks whether <paramref name="senderDomain"/> matches the filter domain: exact case-insensitive
+    /// match or, if requested, a subdomain (e.g. "mail.example.com" for "example.com").
     /// </summary>
     public static bool DomainMatches(string senderDomain, string filterDomain, bool includeSubdomains)
     {

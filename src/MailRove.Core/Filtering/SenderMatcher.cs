@@ -1,6 +1,6 @@
 namespace MailRove.Filtering;
 
-/// <summary>Versione compilata di <see cref="SenderFilter"/>.</summary>
+/// <summary>Compiled version of <see cref="SenderFilter"/>.</summary>
 public sealed class SenderMatcher
 {
     private readonly string[] _includeDomains;
@@ -44,8 +44,8 @@ public sealed class SenderMatcher
         }
     }
 
-    /// <param name="address">Indirizzo SMTP normalizzato (può essere vuoto se non risolvibile).</param>
-    /// <param name="domain">Dominio SMTP normalizzato (può essere vuoto).</param>
+    /// <param name="address">Normalized SMTP address (may be empty if it could not be resolved).</param>
+    /// <param name="domain">Normalized SMTP domain (may be empty).</param>
     public bool Matches(string address, string domain)
     {
         if (_excludeAddresses.Count > 0 && address.Length > 0 && _excludeAddresses.Contains(address)) return false;

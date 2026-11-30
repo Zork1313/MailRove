@@ -37,7 +37,7 @@ public sealed class NullToVisibilityConverter : IValueConverter
         throw new NotSupportedException();
 }
 
-/// <summary>Iniziali per l'avatar del mittente ("Mario Rossi" → "MR", "ufficio@example.com" → "U").</summary>
+/// <summary>Initials for the sender avatar ("Mario Rossi" → "MR", "office@example.com" → "O").</summary>
 public sealed class InitialsConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
@@ -59,7 +59,7 @@ public sealed class InitialsConverter : IValueConverter
 
 public sealed class ZeroToVisibleConverter : IValueConverter
 {
-    /// <summary>Con ConverterParameter="invert" è visibile quando il valore è diverso da zero.</summary>
+    /// <summary>With ConverterParameter="invert" it is visible when the value is not zero.</summary>
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         var zero = value is 0 or 0L;
@@ -77,7 +77,7 @@ public sealed class InverseBoolConverter : IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => value is not true;
 }
 
-/// <summary>Confronta un valore enum con il parametro (nome del membro). Usato per RadioButton legati a enum.</summary>
+/// <summary>Compares an enum value with the parameter (member name). Used for RadioButtons bound to enums.</summary>
 public sealed class EnumEqualsConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>

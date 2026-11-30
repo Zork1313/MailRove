@@ -11,7 +11,7 @@
              d:DataContext="{d:DesignInstance vm:SearchViewModel}"
              d:DesignWidth="1200" d:DesignHeight="800">
     <UserControl.Resources>
-        <!-- Editor di un gruppo di condizioni (oggetto / corpo) -->
+        <!-- Editor for a condition group (subject / body) -->
         <DataTemplate x:Key="ConditionGroupTemplate" DataType="{x:Type vm:ConditionGroupViewModel}">
             <StackPanel>
                 <Grid Margin="0,0,0,6">
@@ -50,7 +50,7 @@
             </StackPanel>
         </DataTemplate>
 
-        <!-- Intestazione di una sezione dei filtri -->
+        <!-- Filter section header -->
         <Style x:Key="FilterSectionIcon" TargetType="ui:SymbolIcon">
             <Setter Property="FontSize" Value="16" />
             <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
@@ -61,16 +61,16 @@
 
     <Grid Margin="24,18,24,0">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />  <!-- intestazione pagina -->
-            <RowDefinition Height="Auto" />  <!-- origine (casella e cartelle) -->
-            <RowDefinition Height="Auto" />  <!-- avvisi -->
-            <RowDefinition Height="Auto" />  <!-- filtri -->
-            <RowDefinition Height="Auto" />  <!-- barra comandi -->
-            <RowDefinition Height="*" />     <!-- risultati + anteprima -->
-            <RowDefinition Height="Auto" />  <!-- stato -->
+            <RowDefinition Height="Auto" />  <!-- page header -->
+            <RowDefinition Height="Auto" />  <!-- source (mailbox and folders) -->
+            <RowDefinition Height="Auto" />  <!-- notices -->
+            <RowDefinition Height="Auto" />  <!-- filters -->
+            <RowDefinition Height="Auto" />  <!-- command bar -->
+            <RowDefinition Height="*" />     <!-- results + preview -->
+            <RowDefinition Height="Auto" />  <!-- status -->
         </Grid.RowDefinitions>
 
-        <!-- ============ Intestazione pagina + stato connessione ============ -->
+        <!-- ============ Page header + connection status ============ -->
         <Grid Grid.Row="0" Margin="0,0,0,16">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -129,7 +129,7 @@
             </StackPanel>
         </Grid>
 
-        <!-- ============ Origine: casella e cartelle ============ -->
+        <!-- ============ Source: mailbox and folders ============ -->
         <Border Grid.Row="1" Style="{StaticResource Card}" Padding="16,12">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -262,9 +262,9 @@
             </Grid>
         </Border>
 
-        <!-- ============ Avvisi ============ -->
+        <!-- ============ Notices ============ -->
         <StackPanel Grid.Row="2">
-            <!-- Avviso compatto sulle limitazioni della casella (modalità cache, archivio online, …) -->
+            <!-- Compact notice about mailbox limitations (cached mode, online archive, …) -->
             <Border Margin="0,8,0,0" CornerRadius="6" Padding="12,7" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
                     BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1"
                     Visibility="{Binding MailboxNotice, Converter={StaticResource NullToCollapsed}}" ToolTip="{Binding MailboxNotice}">
@@ -287,7 +287,7 @@
             </Border>
         </StackPanel>
 
-        <!-- ============ Filtri ============ -->
+        <!-- ============ Filters ============ -->
         <ui:CardExpander x:Name="FiltersExpander" Grid.Row="3" Margin="0,10,0,0" IsExpanded="True" ContentPadding="16,6,16,16">
             <ui:CardExpander.Icon>
                 <ui:SymbolIcon Symbol="Filter24" />
@@ -313,7 +313,7 @@
                     <ColumnDefinition Width="0.85*" MinWidth="230" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Mittenti -->
+                <!-- Senders -->
                 <StackPanel Grid.Column="0">
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                         <ui:SymbolIcon Symbol="People16" Style="{StaticResource FilterSectionIcon}" />
@@ -329,7 +329,7 @@
 
                 <Rectangle Grid.Column="1" Style="{StaticResource VerticalDivider}" Margin="20,0" />
 
-                <!-- Oggetto e corpo -->
+                <!-- Subject and body -->
                 <StackPanel Grid.Column="2">
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                         <ui:SymbolIcon Symbol="TextField16" Style="{StaticResource FilterSectionIcon}" />
@@ -341,7 +341,7 @@
 
                 <Rectangle Grid.Column="3" Style="{StaticResource VerticalDivider}" Margin="20,0" />
 
-                <!-- Periodo e opzioni -->
+                <!-- Period and options -->
                 <StackPanel Grid.Column="4">
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                         <ui:SymbolIcon Symbol="CalendarLtr16" Style="{StaticResource FilterSectionIcon}" />
@@ -375,7 +375,7 @@
             </Grid>
         </ui:CardExpander>
 
-        <!-- ============ Barra comandi ============ -->
+        <!-- ============ Command bar ============ -->
         <Grid Grid.Row="4" Margin="0,14,0,10">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
@@ -443,7 +443,7 @@
             </StackPanel>
         </Grid>
 
-        <!-- ============ Risultati + anteprima ============ -->
+        <!-- ============ Results + preview ============ -->
         <Grid Grid.Row="5" MinHeight="200">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" MinWidth="360" />
@@ -515,7 +515,7 @@
                         </DataGrid.Columns>
                     </DataGrid>
 
-                    <!-- Stato vuoto -->
+                    <!-- Empty state -->
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="380" Margin="24,40,24,0" IsHitTestVisible="False"
                                 Visibility="{Binding ShowEmptyState, Converter={StaticResource BoolToVisibility}}">
                         <Border Width="64" Height="64" CornerRadius="32" Background="{DynamicResource SubtleFillColorSecondaryBrush}" HorizontalAlignment="Center">
@@ -537,7 +537,7 @@
             <GridSplitter x:Name="PreviewSplitter" Grid.Column="1" Width="12" HorizontalAlignment="Stretch" Background="Transparent"
                           ResizeBehavior="PreviousAndNext" ShowsPreview="False" DragCompleted="OnSplitterDragCompleted" Cursor="SizeWE" />
 
-            <!-- ============ Anteprima ============ -->
+            <!-- ============ Preview ============ -->
             <Border x:Name="PreviewPanel" Grid.Column="2" Style="{StaticResource Card}" Padding="0">
                 <Grid>
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="32" Visibility="{Binding SelectedRecord, Converter={StaticResource NullToVisible}}">
@@ -549,7 +549,7 @@
                     </StackPanel>
 
                     <DockPanel Visibility="{Binding SelectedRecord, Converter={StaticResource NullToCollapsed}}">
-                        <!-- Intestazione messaggio -->
+                        <!-- Message header -->
                         <Border DockPanel.Dock="Top" Padding="20,16,14,14" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
                             <StackPanel>
                                 <DockPanel>
@@ -592,7 +592,7 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- Corpo (solo testo semplice: nessun HTML, immagini remote o allegati) -->
+                        <!-- Body (plain text only: no HTML, remote images or attachments) -->
                         <Grid>
                             <TextBox Text="{Binding PreviewBody, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" TextAlignment="Left"
                                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
@@ -609,7 +609,7 @@
             </Border>
         </Grid>
 
-        <!-- ============ Barra di stato ============ -->
+        <!-- ============ Status bar ============ -->
         <Border Grid.Row="6" Margin="-24,12,-24,0" Padding="24,0" Height="34"
                 BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
             <DockPanel>

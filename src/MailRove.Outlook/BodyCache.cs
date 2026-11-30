@@ -1,8 +1,8 @@
 namespace MailRove.Outlook;
 
 /// <summary>
-/// Cache LRU in memoria (mai su disco) dei corpi già letti, per evitare letture ripetute
-/// tra anteprima ed esportazione. Limitata per numero di elementi e caratteri totali.
+/// In-memory (never on disk) LRU cache of bodies already read, to avoid repeated reads
+/// between preview and export. Bounded by item count and total characters.
 /// </summary>
 internal sealed class BodyCache
 {

@@ -18,13 +18,13 @@ public partial class App : Application
     private ServiceProvider? _services;
     private IAppLogger _logger = NullLogger.Instance;
 
-    /// <summary>Avvio con "--demo": usa dati sintetici al posto di Outlook (verifica dell'interfaccia, nessun accesso alla posta).</summary>
+    /// <summary>Started with "--demo": uses synthetic data instead of Outlook (for UI checks, no mailbox access).</summary>
     public static bool DemoMode { get; private set; }
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        // Formattazione di date e numeri nei binding secondo le impostazioni internazionali dell'utente.
+        // Format dates and numbers in bindings according to the user's regional settings.
         var language = System.Windows.Markup.XmlLanguage.GetLanguage(System.Globalization.CultureInfo.CurrentCulture.IetfLanguageTag);
         FrameworkElement.LanguageProperty.OverrideMetadata(typeof(FrameworkElement), new FrameworkPropertyMetadata(language));
         FrameworkContentElement.LanguageProperty.OverrideMetadata(typeof(System.Windows.Documents.TextElement), new FrameworkPropertyMetadata(language));
@@ -41,7 +41,7 @@ public partial class App : Application
 
         var services = new ServiceCollection();
         services.AddSingleton(_logger);
-        // La modalità dati sintetici usa impostazioni e preset separati, per non alterare quelli reali.
+        // Synthetic-data mode uses separate settings and presets so the real ones are left untouched.
         var dataRoot = DemoMode ? Path.Combine(AppPaths.Root, "demo") : AppPaths.Root;
         services.AddSingleton<ISettingsService>(sp => new SettingsService(Path.Combine(dataRoot, "settings.json"), sp.GetRequiredService<IAppLogger>()));
         services.AddSingleton<IPresetService>(sp => new PresetService(Path.Combine(dataRoot, "presets.json"), sp.GetRequiredService<IAppLogger>()));
@@ -79,7 +79,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         _logger.Info("Chiusura applicazione");
-        // Rilascia i riferimenti COM (Outlook non viene chiuso).
+        // Release the COM references (Outlook is not closed).
         _services?.Dispose();
         base.OnExit(e);
     }

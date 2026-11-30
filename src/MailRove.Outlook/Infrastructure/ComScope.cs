@@ -3,8 +3,8 @@ using System.Runtime.InteropServices;
 namespace MailRove.Outlook.Infrastructure;
 
 /// <summary>
-/// Traccia gli oggetti COM ottenuti in un blocco e li rilascia in ordine inverso alla chiusura
-/// (rilascio deterministico, senza attendere il garbage collector).
+/// Tracks the COM objects obtained in a block and releases them in reverse order when disposed
+/// (deterministic release, without waiting for the garbage collector).
 /// </summary>
 internal sealed class ComScope : IDisposable
 {

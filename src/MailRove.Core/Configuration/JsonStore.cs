@@ -34,7 +34,7 @@ public static class JsonDefaults
     }
 }
 
-/// <summary>Lettura/scrittura atomica di file JSON locali. Un file corrotto viene rinominato in .bak.</summary>
+/// <summary>Atomic read/write of local JSON files. A corrupted file is renamed to .bak.</summary>
 public sealed class JsonFileStore<T> where T : class, new()
 {
     private readonly string _path;
